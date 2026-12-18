@@ -1,0 +1,4585 @@
+<!doctype html>
+<html lang="uz">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PifagorLab — Pifagor teoremasi va harakatlanuvchi kvadratlar</title>
+  <meta name="description" content="Pifagor teoremasi: c² = a² + b². Kvadratlarni qayta joylashtirish, Geron va o‘xshash uchburchaklar usullari bilan interaktiv isbot, animatsiya va kalkulyator.">
+  <meta name="theme-color" content="#060a13">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23060a13'/%3E%3Cpath d='M14 48V16l34 32H14Z' fill='none' stroke='%235eead4' stroke-width='4' stroke-linejoin='round'/%3E%3Cpath d='M14 48h34' stroke='%23fbbf24' stroke-width='4'/%3E%3Ccircle cx='14' cy='48' r='4' fill='%23fb7185'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap" rel="stylesheet">
+  <style>
+/* PifagorLab — Pifagor teoremasi, interaktiv isbot
+   Palitra: tungi ko‘k, yashil mint, oltin va marjon. */
+
+:root {
+  --bg: #060a13;
+  --bg-2: #0a1120;
+  --panel: #0d1729;
+  --panel-2: #111e34;
+  --text: #e9eef9;
+  --muted: #9fb0c9;
+  --line: rgba(148, 163, 184, 0.15);
+  --line-strong: rgba(148, 163, 184, 0.28);
+  --mint: #5eead4;
+  --mint-2: #2dd4bf;
+  --coral: #fb7185;
+  --gold: #fbbf24;
+  --violet: #a78bfa;
+  --sky: #38bdf8;
+  --display: "Manrope", "Segoe UI", sans-serif;
+  --body: "Inter", "Segoe UI", sans-serif;
+  --math: "STIX Two Text", "Cambria Math", Georgia, serif;
+  --mono: ui-monospace, "Cascadia Code", Consolas, monospace;
+  --max: 1180px;
+  --radius: 26px;
+  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --shadow: 0 30px 80px -40px rgba(0, 0, 0, 0.9);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+html {
+  scroll-behavior: smooth;
+  color-scheme: dark;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--body);
+  font-size: 16px;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  overflow-x: hidden;
+}
+
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  pointer-events: none;
+  opacity: 0.045;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 160 160' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+::selection {
+  background: rgba(94, 234, 212, 0.28);
+  color: #fff;
+}
+
+h1,
+h2,
+h3,
+h4,
+p {
+  margin-top: 0;
+}
+
+h1,
+h2,
+h3,
+h4 {
+  font-family: var(--display);
+  font-weight: 800;
+  letter-spacing: -0.04em;
+}
+
+a {
+  color: inherit;
+}
+
+button {
+  font: inherit;
+}
+
+img,
+svg {
+  max-width: 100%;
+}
+
+sup {
+  font-size: 0.58em;
+  line-height: 0;
+  vertical-align: super;
+}
+
+:focus-visible {
+  outline: 2px solid var(--mint);
+  outline-offset: 4px;
+}
+
+.skip-link {
+  position: fixed;
+  top: -100px;
+  left: 12px;
+  z-index: 200;
+  padding: 12px 18px;
+  border-radius: 12px;
+  background: var(--mint);
+  color: #04231c;
+  font-weight: 700;
+  text-decoration: none;
+  transition: top 0.2s ease;
+}
+
+.skip-link:focus {
+  top: 12px;
+}
+
+.anchor {
+  display: block;
+  position: relative;
+  top: -100px;
+  visibility: hidden;
+}
+
+.anchor:target {
+  visibility: visible;
+}
+
+/* Orqa fon --------------------------------------------------------------- */
+
+.bg-decor {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.bg-grid {
+  position: absolute;
+  inset: -1px;
+  background-image:
+    linear-gradient(rgba(148, 163, 184, 0.055) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(148, 163, 184, 0.055) 1px, transparent 1px);
+  background-size: 68px 68px;
+  -webkit-mask-image: radial-gradient(ellipse 90% 65% at 50% 0%, #000 20%, transparent 78%);
+  mask-image: radial-gradient(ellipse 90% 65% at 50% 0%, #000 20%, transparent 78%);
+}
+
+.aurora {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(110px);
+  opacity: 0.28;
+  will-change: transform;
+}
+
+.aurora--mint {
+  top: -18rem;
+  right: -10rem;
+  width: 52rem;
+  height: 52rem;
+  background: radial-gradient(circle, rgba(45, 212, 191, 0.55), transparent 68%);
+  animation: drift 24s ease-in-out infinite alternate;
+}
+
+.aurora--violet {
+  top: 32rem;
+  left: -22rem;
+  width: 46rem;
+  height: 46rem;
+  background: radial-gradient(circle, rgba(167, 139, 250, 0.42), transparent 68%);
+  opacity: 0.2;
+  animation: drift 30s ease-in-out infinite alternate-reverse;
+}
+
+.aurora--gold {
+  bottom: -20rem;
+  right: 10%;
+  width: 34rem;
+  height: 34rem;
+  background: radial-gradient(circle, rgba(251, 191, 36, 0.28), transparent 68%);
+  opacity: 0.16;
+  animation: drift 26s ease-in-out infinite alternate;
+}
+
+@keyframes drift {
+  from { transform: translate3d(0, 0, 0) scale(1); }
+  to { transform: translate3d(-4rem, 3rem, 0) scale(1.08); }
+}
+
+.site-header,
+main,
+.site-footer {
+  position: relative;
+  z-index: 1;
+}
+
+/* Umumiy elementlar ------------------------------------------------------ */
+
+.eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0 0 20px;
+  color: var(--mint);
+  font-family: var(--body);
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.19em;
+  text-transform: uppercase;
+}
+
+.eyebrow-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--coral);
+  box-shadow: 0 0 0 5px rgba(251, 113, 133, 0.12);
+  animation: pulseDot 2.6s ease-in-out infinite;
+}
+
+.eyebrow-num {
+  display: inline-grid;
+  place-items: center;
+  min-width: 28px;
+  height: 22px;
+  padding: 0 7px;
+  border: 1px solid var(--line-strong);
+  border-radius: 7px;
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 0.62rem;
+  letter-spacing: 0.06em;
+}
+
+@keyframes pulseDot {
+  0%, 100% { box-shadow: 0 0 0 4px rgba(251, 113, 133, 0.1); }
+  50% { box-shadow: 0 0 0 8px rgba(251, 113, 133, 0.03); }
+}
+
+.kicker {
+  margin: 0 0 8px;
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 0.66rem;
+  font-weight: 500;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 14px 23px;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  font-size: 0.92rem;
+  font-weight: 650;
+  line-height: 1.2;
+  text-decoration: none;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: transform 0.25s var(--ease), background 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+.btn svg {
+  width: 18px;
+  height: 18px;
+  flex: 0 0 auto;
+}
+
+.btn--primary {
+  background: linear-gradient(135deg, var(--mint), #8af5e3);
+  color: #03221b;
+  box-shadow: 0 16px 34px -18px rgba(94, 234, 212, 0.75);
+}
+
+.btn--primary:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 22px 42px -18px rgba(94, 234, 212, 0.8);
+}
+
+.btn--ghost {
+  background: rgba(255, 255, 255, 0.025);
+  border-color: var(--line-strong);
+  color: var(--text);
+}
+
+.btn--ghost:hover {
+  transform: translateY(-2px);
+  border-color: rgba(94, 234, 212, 0.5);
+  background: rgba(94, 234, 212, 0.055);
+}
+
+.btn--small {
+  padding: 10px 16px;
+  font-size: 0.8rem;
+}
+
+.icon-btn {
+  display: inline-grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 1px solid var(--line-strong);
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.025);
+  color: var(--muted);
+  cursor: pointer;
+  transition: 0.25s ease;
+}
+
+.icon-btn svg {
+  width: 18px;
+  height: 18px;
+}
+
+.icon-btn:hover {
+  color: var(--text);
+  border-color: rgba(94, 234, 212, 0.45);
+  background: rgba(94, 234, 212, 0.06);
+}
+
+.pulse-dot {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--mint);
+  box-shadow: 0 0 0 4px rgba(94, 234, 212, 0.14);
+}
+
+/* Sarlavha --------------------------------------------------------------- */
+
+.site-header {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  border-bottom: 1px solid transparent;
+  background: rgba(6, 10, 19, 0.55);
+  -webkit-backdrop-filter: blur(18px);
+  backdrop-filter: blur(18px);
+  transition: background 0.3s ease, border-color 0.3s ease;
+}
+
+.site-header.is-scrolled {
+  background: rgba(6, 10, 19, 0.9);
+  border-color: var(--line);
+}
+
+.header-inner {
+  display: flex;
+  align-items: center;
+  gap: 26px;
+  max-width: var(--max);
+  margin: 0 auto;
+  padding: 15px 28px;
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  flex: 0 0 auto;
+  color: var(--text);
+  font-family: var(--display);
+  font-size: 1.12rem;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  text-decoration: none;
+}
+
+.brand-mark {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  border: 1px solid rgba(94, 234, 212, 0.28);
+  border-radius: 13px;
+  background: linear-gradient(145deg, rgba(94, 234, 212, 0.16), rgba(94, 234, 212, 0.03));
+  color: var(--mint);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 0 30px rgba(94, 234, 212, 0.1);
+}
+
+.brand-mark svg {
+  width: 26px;
+  height: 26px;
+}
+
+.brand-text span {
+  color: var(--mint);
+}
+
+.nav {
+  display: flex;
+  align-items: center;
+  gap: 26px;
+  margin-inline: auto;
+}
+
+.nav-link {
+  position: relative;
+  padding: 7px 0;
+  color: var(--muted);
+  font-size: 0.85rem;
+  font-weight: 500;
+  text-decoration: none;
+  transition: color 0.2s ease;
+}
+
+.nav-link::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 1.5px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, var(--mint), var(--sky));
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.25s var(--ease);
+}
+
+.nav-link:hover,
+.nav-link.is-active {
+  color: var(--text);
+}
+
+.nav-link:hover::after,
+.nav-link.is-active::after {
+  transform: scaleX(1);
+}
+
+.header-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex: 0 0 auto;
+  padding: 10px 15px;
+  border: 1px solid rgba(94, 234, 212, 0.28);
+  border-radius: 999px;
+  color: var(--mint);
+  font-size: 0.76rem;
+  font-weight: 600;
+  text-decoration: none;
+  transition: 0.25s ease;
+}
+
+.header-cta svg {
+  width: 15px;
+  height: 15px;
+  transition: transform 0.25s ease;
+}
+
+.header-cta:hover {
+  background: rgba(94, 234, 212, 0.07);
+  border-color: rgba(94, 234, 212, 0.55);
+}
+
+.header-cta:hover svg {
+  transform: translateX(3px);
+}
+
+.menu-toggle {
+  display: none;
+  width: 42px;
+  height: 42px;
+  padding: 10px;
+  border: 1px solid var(--line-strong);
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.025);
+  cursor: pointer;
+}
+
+.menu-toggle span {
+  display: block;
+  width: 100%;
+  height: 1.8px;
+  margin: 4px 0;
+  border-radius: 2px;
+  background: var(--text);
+  transition: transform 0.25s ease, opacity 0.25s ease;
+}
+
+.menu-toggle[aria-expanded="true"] span:nth-child(1) {
+  transform: translateY(6px) rotate(45deg);
+}
+
+.menu-toggle[aria-expanded="true"] span:nth-child(2) {
+  opacity: 0;
+}
+
+.menu-toggle[aria-expanded="true"] span:nth-child(3) {
+  transform: translateY(-6px) rotate(-45deg);
+}
+
+/* Hero ------------------------------------------------------------------- */
+
+.hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1.02fr) minmax(0, 0.98fr);
+  align-items: center;
+  gap: 26px;
+  max-width: var(--max);
+  min-height: calc(100svh - 76px);
+  margin: 0 auto;
+  padding: clamp(56px, 8vh, 96px) 28px 52px;
+}
+
+.hero-copy {
+  position: relative;
+  z-index: 2;
+  min-width: 0;
+}
+
+.hero h1 {
+  margin: 0 0 26px;
+  font-size: clamp(3.6rem, 8.1vw, 6.6rem);
+  font-weight: 800;
+  line-height: 0.88;
+  letter-spacing: -0.065em;
+}
+
+.hero h1 em {
+  display: inline-block;
+  padding-bottom: 0.04em;
+  color: var(--mint);
+  font-family: var(--math);
+  font-style: italic;
+  font-weight: 400;
+  letter-spacing: -0.03em;
+  background: linear-gradient(90deg, rgba(94, 234, 212, 0.75), rgba(56, 189, 248, 0.04)) 0 92% / 100% 0.13em no-repeat;
+}
+
+.hero-lede {
+  max-width: 54ch;
+  margin-bottom: 26px;
+  color: var(--muted);
+  font-size: clamp(1rem, 1.35vw, 1.1rem);
+  line-height: 1.72;
+}
+
+.hero-lede strong {
+  color: var(--text);
+  font-weight: 600;
+}
+
+.hero-formula {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 13px;
+  margin-bottom: 30px;
+  padding: 14px 22px;
+  border: 1px solid var(--line);
+  border-radius: 17px;
+  background: rgba(13, 23, 41, 0.62);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.045);
+  font-family: var(--math);
+  font-size: clamp(1.65rem, 2.8vw, 2.1rem);
+  line-height: 1;
+}
+
+.formula-term--a,
+.t-a { color: var(--coral); }
+.formula-term--b,
+.t-b { color: var(--mint); }
+.formula-term--c,
+.t-c { color: var(--gold); }
+
+.formula-op {
+  color: var(--muted);
+  font-family: var(--body);
+  font-size: 0.62em;
+  font-weight: 400;
+}
+
+.hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 11px;
+}
+
+.hero-stats {
+  display: flex;
+  margin: 44px 0 0;
+  padding: 0;
+}
+
+.hero-stats > div {
+  padding: 0 clamp(18px, 2.5vw, 30px);
+  border-left: 1px solid var(--line);
+}
+
+.hero-stats > div:first-child {
+  padding-left: 0;
+  border-left: 0;
+}
+
+.hero-stats dt {
+  margin: 0 0 5px;
+  color: var(--text);
+  font-family: var(--display);
+  font-size: 1.55rem;
+  font-weight: 800;
+  letter-spacing: -0.04em;
+  line-height: 1;
+}
+
+.hero-stats dd {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.67rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.hero-visual {
+  position: relative;
+  min-width: 0;
+}
+
+.hero-halo {
+  position: absolute;
+  inset: 8% 3% 3%;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(94, 234, 212, 0.22), rgba(56, 189, 248, 0.05) 48%, transparent 70%);
+  filter: blur(28px);
+}
+
+.hero-figure {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: auto;
+  filter: drop-shadow(0 30px 60px rgba(0, 0, 0, 0.35));
+}
+
+.hero-square--c {
+  animation: glowC 6s ease-in-out infinite;
+}
+
+.hero-square--a,
+.hero-square--b {
+  animation: glowSoft 7s ease-in-out infinite;
+}
+
+.hero-square--a { animation-delay: -2s; }
+
+.hero-ring {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: spinSlow 48s linear infinite;
+}
+
+.hero-sq-label {
+  font-family: var(--math);
+  font-style: italic;
+  font-weight: 600;
+  font-size: 40px;
+}
+
+.hero-sq-label--a { fill: var(--coral); }
+.hero-sq-label--b { fill: var(--mint); }
+.hero-sq-label--c { fill: var(--gold); }
+
+.hero-side-label {
+  font-family: var(--math);
+  font-style: italic;
+  font-size: 25px;
+}
+
+.hero-side-label--a { fill: var(--coral); }
+.hero-side-label--b { fill: var(--mint); }
+.hero-side-label--c { fill: var(--gold); }
+
+.hero-points circle {
+  filter: drop-shadow(0 0 6px currentColor);
+}
+
+.hero-dots circle {
+  animation: twinkle 4s ease-in-out infinite;
+}
+
+.hero-dots circle:nth-child(2) { animation-delay: -1.2s; }
+.hero-dots circle:nth-child(3) { animation-delay: -2.1s; }
+.hero-dots circle:nth-child(4) { animation-delay: -0.6s; }
+
+.hero-float {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 11px 16px;
+  border: 1px solid var(--line-strong);
+  border-radius: 14px;
+  background: rgba(10, 17, 32, 0.82);
+  box-shadow: 0 20px 40px -22px rgba(0, 0, 0, 0.8);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  color: var(--muted);
+  font-size: 0.75rem;
+  font-weight: 500;
+  animation: floatY 6s ease-in-out infinite;
+}
+
+.hero-float--formula {
+  top: 17%;
+  right: -6px;
+  color: var(--text);
+  font-family: var(--math);
+  font-size: 1.12rem;
+}
+
+.hero-float--badge {
+  bottom: 9%;
+  left: -2px;
+  animation-delay: -2.4s;
+}
+
+@keyframes spinSlow {
+  to { transform: rotate(360deg); }
+}
+
+@keyframes glowC {
+  0%, 100% { opacity: 0.9; }
+  50% { opacity: 1; filter: drop-shadow(0 0 14px rgba(251, 191, 36, 0.35)); }
+}
+
+@keyframes glowSoft {
+  0%, 100% { opacity: 0.85; }
+  50% { opacity: 1; }
+}
+
+@keyframes twinkle {
+  0%, 100% { opacity: 0.3; transform: scale(0.9); }
+  50% { opacity: 0.9; transform: scale(1.1); }
+}
+
+@keyframes floatY {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-7px); }
+}
+
+/* Yuruvchi lenta --------------------------------------------------------- */
+
+.marquee {
+  position: relative;
+  z-index: 1;
+  overflow: hidden;
+  border-block: 1px solid var(--line);
+  background: rgba(255, 255, 255, 0.015);
+}
+
+.marquee-track {
+  display: flex;
+  align-items: center;
+  gap: 28px;
+  width: max-content;
+  padding: 13px 0;
+  animation: marquee 34s linear infinite;
+}
+
+.marquee span {
+  color: var(--muted);
+  font-family: var(--math);
+  font-size: 0.92rem;
+  letter-spacing: 0.07em;
+  white-space: nowrap;
+}
+
+.marquee i {
+  color: var(--mint);
+  font-size: 0.42rem;
+  font-style: normal;
+  opacity: 0.7;
+}
+
+@keyframes marquee {
+  to { transform: translateX(-50%); }
+}
+
+/* Bo‘limlar --------------------------------------------------------------- */
+
+.section {
+  max-width: var(--max);
+  margin: 0 auto;
+  padding: clamp(82px, 10vw, 124px) 28px;
+  scroll-margin-top: 92px;
+}
+
+.section-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: clamp(30px, 6vw, 72px);
+  margin-bottom: 52px;
+}
+
+.section-head > div {
+  flex: 0 0 auto;
+}
+
+.section-head h2 {
+  margin: 0;
+  font-size: clamp(2.35rem, 4.9vw, 4.05rem);
+  line-height: 0.98;
+  letter-spacing: -0.055em;
+}
+
+.section-head h2 em {
+  color: var(--mint);
+  font-family: var(--math);
+  font-style: italic;
+  font-weight: 400;
+  letter-spacing: -0.02em;
+}
+
+.section-lede {
+  flex: 0 1 47ch;
+  max-width: 47ch;
+  margin: 0 0 8px;
+  color: var(--muted);
+  font-size: 1rem;
+  line-height: 1.72;
+}
+
+/* Teorema ---------------------------------------------------------------- */
+
+.theorem-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr);
+  gap: 20px;
+  align-items: stretch;
+}
+
+.theorem-main {
+  position: relative;
+  overflow: hidden;
+  padding: clamp(28px, 4vw, 44px);
+  border: 1px solid var(--line);
+  border-radius: 32px;
+  background:
+    radial-gradient(90% 90% at 100% 0%, rgba(94, 234, 212, 0.12), transparent 52%),
+    linear-gradient(150deg, rgba(17, 30, 52, 0.92), rgba(10, 17, 32, 0.82));
+  box-shadow: var(--shadow);
+}
+
+.theorem-main::after {
+  content: "";
+  position: absolute;
+  top: -110px;
+  right: -80px;
+  width: 290px;
+  height: 290px;
+  border: 1px dashed rgba(94, 234, 212, 0.18);
+  border-radius: 50%;
+  pointer-events: none;
+}
+
+.theorem-badge {
+  position: absolute;
+  top: 24px;
+  right: 24px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 12px;
+  border: 1px solid rgba(94, 234, 212, 0.3);
+  border-radius: 999px;
+  background: rgba(94, 234, 212, 0.07);
+  color: var(--mint);
+  font-family: var(--mono);
+  font-size: 0.72rem;
+}
+
+.theorem-badge span {
+  font-family: var(--math);
+  font-size: 1rem;
+}
+
+.formula-xl {
+  display: flex;
+  align-items: baseline;
+  gap: clamp(9px, 1.5vw, 15px);
+  margin: 20px 0 24px;
+  font-family: var(--math);
+  font-size: clamp(2.9rem, 6vw, 4.35rem);
+  line-height: 1;
+}
+
+.theorem-text {
+  max-width: 53ch;
+  margin-bottom: 0;
+  color: var(--muted);
+  font-size: 1rem;
+  line-height: 1.7;
+}
+
+.legend-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin: 25px 0 22px;
+}
+
+.legend-item {
+  display: inline-flex;
+  align-items: center;
+  color: var(--muted);
+  font-size: 0.76rem;
+}
+
+.legend-dot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  margin-right: 7px;
+  border-radius: 50%;
+  flex: 0 0 auto;
+}
+
+.legend-dot--a { background: var(--coral); }
+.legend-dot--b { background: var(--mint); }
+.legend-dot--c { background: var(--gold); }
+
+.example-strip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 18px;
+  border: 1px solid rgba(94, 234, 212, 0.16);
+  border-radius: 14px;
+  background: rgba(94, 234, 212, 0.04);
+}
+
+.example-label {
+  color: var(--mint);
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.example-math {
+  color: var(--text);
+  font-family: var(--math);
+  font-size: clamp(1rem, 1.8vw, 1.2rem);
+}
+
+.theorem-note {
+  margin: 15px 0 0;
+  color: var(--muted);
+  font-size: 0.76rem;
+}
+
+.term-cards {
+  display: grid;
+  gap: 12px;
+}
+
+.term-card {
+  display: flex;
+  align-items: flex-start;
+  gap: 17px;
+  padding: 21px 22px;
+  border: 1px solid var(--line);
+  border-radius: 22px;
+  background: rgba(13, 23, 41, 0.65);
+  transition: transform 0.28s var(--ease), border-color 0.28s ease, background 0.28s ease;
+}
+
+.term-card:hover {
+  transform: translateY(-3px);
+  border-color: rgba(94, 234, 212, 0.28);
+  background: rgba(17, 30, 52, 0.9);
+}
+
+.term-icon {
+  display: grid;
+  place-items: center;
+  flex: 0 0 46px;
+  width: 46px;
+  height: 46px;
+  border: 1px solid;
+  border-radius: 14px;
+  font-family: var(--math);
+  font-size: 1.55rem;
+  font-style: italic;
+  font-weight: 600;
+}
+
+.term-icon--a {
+  color: var(--coral);
+  border-color: rgba(251, 113, 133, 0.25);
+  background: rgba(251, 113, 133, 0.08);
+}
+
+.term-icon--b {
+  color: var(--mint);
+  border-color: rgba(94, 234, 212, 0.25);
+  background: rgba(94, 234, 212, 0.065);
+}
+
+.term-icon--c {
+  color: var(--gold);
+  border-color: rgba(251, 191, 36, 0.25);
+  background: rgba(251, 191, 36, 0.075);
+}
+
+.term-index {
+  margin: 0 0 4px;
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 0.6rem;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+}
+
+.term-card h3 {
+  margin: 0 0 6px;
+  font-size: 1.04rem;
+  letter-spacing: -0.025em;
+}
+
+.term-card p:last-child {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.85rem;
+  line-height: 1.57;
+}
+
+.term-card > div:last-child {
+  min-width: 0;
+}
+
+/* Kvadratlar isboti ------------------------------------------------------ */
+
+.proof-shell {
+  display: grid;
+  grid-template-columns: minmax(0, 1.38fr) minmax(0, 0.62fr);
+  gap: 20px;
+  align-items: start;
+}
+
+.proof-stage-card {
+  overflow: hidden;
+  padding: 18px;
+  border: 1px solid var(--line);
+  border-radius: 30px;
+  background:
+    radial-gradient(80% 70% at 0% 0%, rgba(94, 234, 212, 0.08), transparent 55%),
+    linear-gradient(160deg, rgba(17, 30, 52, 0.86), rgba(8, 14, 26, 0.9));
+  box-shadow: var(--shadow);
+}
+
+.proof-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 4px 4px 14px;
+}
+
+.state-switch {
+  display: inline-flex;
+  gap: 4px;
+  padding: 4px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: rgba(4, 8, 16, 0.55);
+}
+
+.state-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 8px 13px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--muted);
+  font-size: 0.74rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: 0.22s ease;
+}
+
+.state-btn span {
+  color: var(--gold);
+  font-family: var(--math);
+  font-size: 0.84rem;
+  font-style: italic;
+}
+
+.state-btn:hover {
+  color: var(--text);
+}
+
+.state-btn.is-active {
+  background: rgba(94, 234, 212, 0.12);
+  color: var(--text);
+  box-shadow: inset 0 0 0 1px rgba(94, 234, 212, 0.22);
+}
+
+.proof-buttons {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.proof-buttons .btn svg {
+  width: 15px;
+  height: 15px;
+}
+
+.proof-canvas {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 21px;
+  background:
+    radial-gradient(70% 70% at 52% 44%, rgba(94, 234, 212, 0.09), transparent 70%),
+    linear-gradient(rgba(148, 163, 184, 0.05) 1px, transparent 1px) 0 0 / 34px 34px,
+    linear-gradient(90deg, rgba(148, 163, 184, 0.05) 1px, transparent 1px) 0 0 / 34px 34px,
+    #070d18;
+}
+
+.proof-canvas::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  box-shadow: inset 0 0 70px rgba(3, 7, 14, 0.55);
+}
+
+#proofSvg {
+  position: relative;
+  z-index: 1;
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 590px;
+  padding: 8px;
+}
+
+.proof-caption {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 14px 4px 2px;
+  min-height: 24px;
+}
+
+.caption-kicker {
+  color: var(--mint);
+  font-family: var(--mono);
+  font-size: 0.64rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.caption-text {
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+.proof-side {
+  display: grid;
+  gap: 14px;
+}
+
+.proof-equation-card {
+  padding: 22px;
+  border: 1px solid var(--line);
+  border-radius: 24px;
+  background: rgba(13, 23, 41, 0.7);
+}
+
+.proof-eq {
+  margin: 4px 0 6px;
+  font-family: var(--math);
+  font-size: clamp(1.8rem, 3vw, 2.35rem);
+  line-height: 1.15;
+}
+
+.proof-c {
+  margin: 0;
+  color: var(--muted);
+  font-family: var(--math);
+  font-size: 1.02rem;
+}
+
+.proof-steps {
+  margin: 0;
+  padding: 6px 4px;
+  list-style: none;
+  counter-reset: none;
+}
+
+.proof-step {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 11px 0;
+  border-top: 1px solid rgba(148, 163, 184, 0.09);
+  opacity: 0.45;
+  transition: opacity 0.35s ease;
+}
+
+.proof-step:first-child {
+  border-top: 0;
+}
+
+.proof-step > span {
+  display: inline-grid;
+  place-items: center;
+  flex: 0 0 27px;
+  height: 22px;
+  border: 1px solid var(--line-strong);
+  border-radius: 7px;
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 0.6rem;
+  transition: 0.35s ease;
+}
+
+.proof-step p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.82rem;
+  line-height: 1.55;
+}
+
+.proof-step b {
+  color: var(--text);
+  font-weight: 600;
+}
+
+.proof-step.is-active {
+  opacity: 1;
+}
+
+.proof-step.is-active > span {
+  border-color: rgba(94, 234, 212, 0.4);
+  color: var(--mint);
+}
+
+.proof-step.is-current > span {
+  background: var(--mint);
+  border-color: var(--mint);
+  color: #03221b;
+}
+
+.proof-step.is-current p {
+  color: var(--text);
+}
+
+.proof-controls {
+  padding: 20px 22px 18px;
+  border: 1px solid var(--line);
+  border-radius: 24px;
+  background: rgba(13, 23, 41, 0.7);
+}
+
+.control-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 14px;
+  color: var(--text);
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.control-hint {
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 0.6rem;
+  font-weight: 400;
+  letter-spacing: 0.08em;
+}
+
+.range-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 12px;
+  cursor: pointer;
+}
+
+.range-label {
+  display: inline-grid;
+  place-items: center;
+  flex: 0 0 27px;
+  width: 27px;
+  height: 27px;
+  border: 1px solid;
+  border-radius: 8px;
+  font-family: var(--math);
+  font-size: 0.98rem;
+  font-style: italic;
+  font-weight: 600;
+}
+
+.range-label--a {
+  color: var(--coral);
+  border-color: rgba(251, 113, 133, 0.3);
+  background: rgba(251, 113, 133, 0.075);
+}
+
+.range-label--b {
+  color: var(--mint);
+  border-color: rgba(94, 234, 212, 0.3);
+  background: rgba(94, 234, 212, 0.065);
+}
+
+input[type="range"] {
+  -webkit-appearance: none;
+  appearance: none;
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 22px;
+  margin: 0;
+  padding: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+input[type="range"]::-webkit-slider-runnable-track {
+  height: 4px;
+  border-radius: 4px;
+  background: linear-gradient(90deg, rgba(94, 234, 212, 0.5), rgba(148, 163, 184, 0.18));
+}
+
+input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 16px;
+  height: 16px;
+  margin-top: -6px;
+  border: 2px solid #062019;
+  border-radius: 50%;
+  background: var(--mint);
+  box-shadow: 0 0 0 4px rgba(94, 234, 212, 0.14);
+  transition: box-shadow 0.2s ease;
+}
+
+input[type="range"]:hover::-webkit-slider-thumb,
+input[type="range"]:focus-visible::-webkit-slider-thumb {
+  box-shadow: 0 0 0 6px rgba(94, 234, 212, 0.18);
+}
+
+input[type="range"]::-moz-range-track {
+  height: 4px;
+  border-radius: 4px;
+  background: rgba(148, 163, 184, 0.24);
+}
+
+input[type="range"]::-moz-range-progress {
+  height: 4px;
+  border-radius: 4px;
+  background: rgba(94, 234, 212, 0.55);
+}
+
+input[type="range"]::-moz-range-thumb {
+  width: 14px;
+  height: 14px;
+  border: 2px solid #062019;
+  border-radius: 50%;
+  background: var(--mint);
+}
+
+.range-row output {
+  flex: 0 0 30px;
+  color: var(--text);
+  font-family: var(--mono);
+  font-size: 0.82rem;
+  text-align: right;
+}
+
+.preset-row,
+.calc-presets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+
+.preset-row {
+  margin-top: 14px;
+}
+
+.preset {
+  padding: 7px 11px;
+  border: 1px solid var(--line-strong);
+  border-radius: 9px;
+  background: rgba(255, 255, 255, 0.02);
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 0.64rem;
+  letter-spacing: 0.03em;
+  cursor: pointer;
+  transition: 0.22s ease;
+}
+
+.preset:hover {
+  border-color: rgba(94, 234, 212, 0.45);
+  background: rgba(94, 234, 212, 0.07);
+  color: var(--text);
+}
+
+.preset.is-active {
+  border-color: rgba(94, 234, 212, 0.55);
+  background: rgba(94, 234, 212, 0.1);
+  color: var(--mint);
+}
+
+.preset--random {
+  margin-left: auto;
+  color: var(--gold);
+}
+
+.preset--random:hover {
+  border-color: rgba(251, 191, 36, 0.45);
+  background: rgba(251, 191, 36, 0.07);
+}
+
+.control-note {
+  margin: 14px 0 0;
+  color: var(--muted);
+  font-size: 0.7rem;
+  line-height: 1.5;
+}
+
+/* Isbot SVG ichki elementlari */
+
+.p-outer {
+  fill: rgba(255, 255, 255, 0.018);
+  stroke: rgba(148, 163, 184, 0.42);
+  stroke-width: 0.025;
+}
+
+.p-tri {
+  stroke-width: 0.03;
+  stroke-linejoin: round;
+  transition: filter 0.3s ease;
+}
+
+.p-tri--a {
+  fill: rgba(251, 113, 133, 0.22);
+  stroke: rgba(251, 113, 133, 0.9);
+}
+
+.p-tri--b {
+  fill: rgba(94, 234, 212, 0.16);
+  stroke: rgba(94, 234, 212, 0.85);
+}
+
+.p-square {
+  stroke-width: 0.035;
+}
+
+.p-square--c {
+  fill: rgba(251, 191, 36, 0.16);
+  stroke: var(--gold);
+}
+
+.p-square--a {
+  fill: rgba(251, 113, 133, 0.14);
+  stroke: var(--coral);
+}
+
+.p-square--b {
+  fill: rgba(94, 234, 212, 0.12);
+  stroke: var(--mint);
+}
+
+.p-label {
+  font-family: var(--math);
+  font-style: italic;
+  font-weight: 600;
+  paint-order: stroke;
+  stroke: #070d18;
+  stroke-width: 0.02;
+  stroke-linejoin: round;
+}
+
+.p-note {
+  font-family: var(--mono);
+  letter-spacing: 0.06em;
+  fill: var(--muted);
+}
+
+.p-guide {
+  stroke: rgba(148, 163, 184, 0.35);
+  stroke-width: 0.018;
+  stroke-dasharray: 0.04 0.08;
+}
+
+/* Boshqa isbotlar -------------------------------------------------------- */
+
+.methods-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.method-card {
+  display: flex;
+  flex-direction: column;
+  padding: 26px;
+  border: 1px solid var(--line);
+  border-radius: 30px;
+  background:
+    radial-gradient(80% 60% at 100% 0%, rgba(167, 139, 250, 0.08), transparent 52%),
+    linear-gradient(160deg, rgba(17, 30, 52, 0.75), rgba(9, 15, 27, 0.88));
+  box-shadow: var(--shadow);
+  transition: border-color 0.3s ease, transform 0.3s var(--ease);
+}
+
+.method-card:hover {
+  border-color: rgba(94, 234, 212, 0.25);
+  transform: translateY(-3px);
+}
+
+.method-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 15px;
+  margin-bottom: 18px;
+}
+
+.method-num {
+  display: inline-grid;
+  place-items: center;
+  flex: 0 0 42px;
+  height: 42px;
+  border: 1px solid var(--line-strong);
+  border-radius: 12px;
+  color: var(--mint);
+  font-family: var(--mono);
+  font-size: 0.72rem;
+}
+
+.method-head h3 {
+  margin: 0;
+  font-size: 1.5rem;
+  letter-spacing: -0.035em;
+}
+
+.method-figure {
+  padding: 6px;
+  margin-bottom: 18px;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  background:
+    linear-gradient(rgba(148, 163, 184, 0.045) 1px, transparent 1px) 0 0 / 28px 28px,
+    linear-gradient(90deg, rgba(148, 163, 184, 0.045) 1px, transparent 1px) 0 0 / 28px 28px,
+    rgba(5, 10, 19, 0.55);
+}
+
+.method-figure svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.method-steps {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.method-steps li {
+  display: grid;
+  gap: 3px;
+  padding: 11px 0;
+  border-top: 1px solid rgba(148, 163, 184, 0.09);
+}
+
+.method-steps li:first-child {
+  border-top: 0;
+}
+
+.eq-line {
+  color: var(--text);
+  font-family: var(--math);
+  font-size: 0.98rem;
+  line-height: 1.55;
+}
+
+.eq-line b {
+  color: var(--gold);
+  font-weight: 600;
+}
+
+.eq-line .arrow {
+  margin: 0 4px;
+  color: var(--mint);
+  font-family: var(--body);
+  font-size: 0.78em;
+}
+
+.method-steps p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.76rem;
+  line-height: 1.5;
+}
+
+.frac {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  vertical-align: middle;
+  margin: 0 3px;
+  font-size: 0.82em;
+  line-height: 1.25;
+  text-align: center;
+}
+
+.frac > span:first-child {
+  padding: 0 5px 1px;
+  border-bottom: 1px solid rgba(233, 238, 249, 0.55);
+}
+
+.frac > span:last-child {
+  padding-top: 1px;
+}
+
+.method-conclusion {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  margin-top: auto;
+  padding: 13px 17px;
+  border: 1px solid rgba(251, 191, 36, 0.25);
+  border-radius: 13px;
+  background: rgba(251, 191, 36, 0.055);
+}
+
+.method-conclusion span {
+  color: var(--muted);
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+}
+
+.method-conclusion strong {
+  color: var(--gold);
+  font-family: var(--math);
+  font-size: 1.18rem;
+  font-weight: 600;
+}
+
+/* Kalkulyator ------------------------------------------------------------ */
+
+.calc-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
+  gap: 20px;
+  align-items: stretch;
+}
+
+.calc-panel,
+.calc-visual {
+  border: 1px solid var(--line);
+  border-radius: 30px;
+  background:
+    radial-gradient(80% 70% at 0% 100%, rgba(56, 189, 248, 0.07), transparent 55%),
+    linear-gradient(155deg, rgba(17, 30, 52, 0.78), rgba(8, 14, 26, 0.9));
+  box-shadow: var(--shadow);
+}
+
+.calc-panel {
+  display: flex;
+  flex-direction: column;
+  padding: clamp(22px, 3vw, 30px);
+}
+
+.calc-controls {
+  padding-bottom: 22px;
+}
+
+.range-row--large {
+  margin-bottom: 18px;
+}
+
+.range-row--large .range-label {
+  flex-basis: 34px;
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  font-size: 1.18rem;
+}
+
+.range-row--large output {
+  flex-basis: 36px;
+  font-size: 0.98rem;
+}
+
+.calc-result {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 18px;
+  padding: 20px;
+  border: 1px solid rgba(94, 234, 212, 0.16);
+  border-radius: 20px;
+  background:
+    radial-gradient(90% 120% at 100% 0%, rgba(94, 234, 212, 0.1), transparent 58%),
+    rgba(5, 10, 19, 0.55);
+}
+
+.calc-main {
+  min-width: 0;
+}
+
+.calc-c-wrap {
+  display: flex;
+  align-items: baseline;
+  gap: 7px;
+}
+
+.calc-c {
+  color: var(--gold);
+  font-family: var(--math);
+  font-size: clamp(2.9rem, 5vw, 4rem);
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -0.02em;
+}
+
+.calc-unit {
+  color: var(--muted);
+  font-size: 0.7rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.calc-exact {
+  margin: 8px 0 0;
+  color: var(--muted);
+  font-family: var(--math);
+  font-size: 0.9rem;
+}
+
+.calc-chips {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(52px, 1fr));
+  gap: 7px;
+}
+
+.calc-chip {
+  display: grid;
+  gap: 2px;
+  min-width: 58px;
+  padding: 9px 10px;
+  border: 1px solid var(--line);
+  border-radius: 11px;
+  background: rgba(255, 255, 255, 0.02);
+}
+
+.calc-chip span {
+  font-family: var(--math);
+  font-size: 0.72rem;
+  font-style: italic;
+}
+
+.calc-chip strong {
+  color: var(--text);
+  font-family: var(--mono);
+  font-size: 0.82rem;
+  font-weight: 500;
+}
+
+.calc-chip--a span { color: var(--coral); }
+.calc-chip--b span { color: var(--mint); }
+.calc-chip--c span { color: var(--gold); }
+
+.calc-formula {
+  margin: 16px 0 12px;
+  color: var(--muted);
+  font-family: var(--math);
+  font-size: 1.05rem;
+  letter-spacing: 0.01em;
+  text-align: center;
+}
+
+.calc-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  align-self: center;
+  margin-top: auto;
+  padding: 8px 14px;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  color: var(--muted);
+  font-size: 0.7rem;
+  transition: 0.25s ease;
+}
+
+.calc-badge.is-triple {
+  border-color: rgba(94, 234, 212, 0.35);
+  background: rgba(94, 234, 212, 0.06);
+  color: var(--mint);
+}
+
+.calc-badge.is-irrational {
+  border-color: rgba(251, 191, 36, 0.35);
+  background: rgba(251, 191, 36, 0.06);
+  color: var(--gold);
+}
+
+.badge-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+  box-shadow: 0 0 0 4px rgba(94, 234, 212, 0.12);
+}
+
+.calc-visual {
+  display: flex;
+  flex-direction: column;
+  padding: 22px;
+}
+
+.calc-visual-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.calc-legend {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--muted);
+  font-family: var(--math);
+  font-size: 0.78rem;
+}
+
+.calc-legend .legend-dot {
+  margin-left: 8px;
+}
+
+.calc-svg-wrap {
+  flex: 1 1 auto;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  min-height: 340px;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  background:
+    radial-gradient(65% 65% at 50% 50%, rgba(94, 234, 212, 0.07), transparent 72%),
+    linear-gradient(rgba(148, 163, 184, 0.045) 1px, transparent 1px) 0 0 / 32px 32px,
+    linear-gradient(90deg, rgba(148, 163, 184, 0.045) 1px, transparent 1px) 0 0 / 32px 32px,
+    rgba(5, 10, 19, 0.55);
+}
+
+#calcSvg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.calc-note {
+  margin: 13px 0 0;
+  color: var(--muted);
+  font-size: 0.78rem;
+  line-height: 1.55;
+  text-align: center;
+}
+
+.calc-note b {
+  color: var(--text);
+  font-family: var(--math);
+  font-weight: 600;
+}
+
+/* Amaliyot --------------------------------------------------------------- */
+
+.app-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.app-card {
+  position: relative;
+  overflow: hidden;
+  padding: 26px;
+  border: 1px solid var(--line);
+  border-radius: 26px;
+  background: rgba(13, 23, 41, 0.65);
+  transition: transform 0.3s var(--ease), border-color 0.3s ease, background 0.3s ease;
+}
+
+.app-card::after {
+  content: "";
+  position: absolute;
+  bottom: -55px;
+  right: -55px;
+  width: 140px;
+  height: 140px;
+  border: 1px dashed rgba(148, 163, 184, 0.15);
+  border-radius: 50%;
+  transition: transform 0.5s var(--ease);
+}
+
+.app-card:hover {
+  transform: translateY(-4px);
+  border-color: rgba(94, 234, 212, 0.26);
+  background: rgba(17, 30, 52, 0.85);
+}
+
+.app-card:hover::after {
+  transform: scale(1.18);
+}
+
+.app-icon {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  margin-bottom: 18px;
+  border: 1px solid;
+  border-radius: 14px;
+}
+
+.app-icon svg {
+  width: 26px;
+  height: 26px;
+}
+
+.app-icon--mint {
+  color: var(--mint);
+  border-color: rgba(94, 234, 212, 0.28);
+  background: rgba(94, 234, 212, 0.07);
+}
+
+.app-icon--gold {
+  color: var(--gold);
+  border-color: rgba(251, 191, 36, 0.28);
+  background: rgba(251, 191, 36, 0.07);
+}
+
+.app-icon--violet {
+  color: var(--violet);
+  border-color: rgba(167, 139, 250, 0.28);
+  background: rgba(167, 139, 250, 0.07);
+}
+
+.app-card h3 {
+  margin: 0 0 9px;
+  font-size: 1.15rem;
+  letter-spacing: -0.03em;
+}
+
+.app-card > p:not(.kicker) {
+  margin: 0 0 18px;
+  color: var(--muted);
+  font-size: 0.86rem;
+  line-height: 1.62;
+}
+
+.app-formula {
+  display: inline-block;
+  padding: 7px 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.02);
+  color: var(--text);
+  font-family: var(--math);
+  font-size: 0.9rem;
+}
+
+/* Tarix ------------------------------------------------------------------ */
+
+.timeline {
+  position: relative;
+  display: grid;
+  gap: 12px;
+  max-width: 920px;
+  margin: 0 auto;
+  padding-left: 30px;
+}
+
+.timeline::before {
+  content: "";
+  position: absolute;
+  top: 20px;
+  bottom: 20px;
+  left: 5px;
+  width: 1px;
+  background: linear-gradient(180deg, transparent, rgba(94, 234, 212, 0.35) 12%, rgba(167, 139, 250, 0.28) 55%, rgba(251, 191, 36, 0.3) 88%, transparent);
+}
+
+.timeline-item {
+  position: relative;
+  display: grid;
+  grid-template-columns: 148px minmax(0, 1fr);
+  gap: 24px;
+  align-items: baseline;
+  padding: 22px 26px;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: rgba(13, 23, 41, 0.55);
+  transition: border-color 0.3s ease, background 0.3s ease, transform 0.3s var(--ease);
+}
+
+.timeline-item:hover {
+  transform: translateX(4px);
+  border-color: rgba(94, 234, 212, 0.24);
+  background: rgba(17, 30, 52, 0.8);
+}
+
+.timeline-dot {
+  position: absolute;
+  top: 29px;
+  left: -30px;
+  width: 11px;
+  height: 11px;
+  border: 2px solid #0b1322;
+  border-radius: 50%;
+  background: var(--mint);
+  box-shadow: 0 0 0 4px rgba(94, 234, 212, 0.12);
+}
+
+.timeline-item:nth-child(2n) .timeline-dot { background: var(--violet); box-shadow: 0 0 0 4px rgba(167, 139, 250, 0.12); }
+.timeline-item:nth-child(3n) .timeline-dot { background: var(--gold); box-shadow: 0 0 0 4px rgba(251, 191, 36, 0.12); }
+.timeline-item:nth-child(4n) .timeline-dot { background: var(--coral); box-shadow: 0 0 0 4px rgba(251, 113, 133, 0.12); }
+
+.timeline-year {
+  color: var(--mint);
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.06em;
+}
+
+.timeline-body h3 {
+  margin: 0 0 5px;
+  font-size: 1.05rem;
+  letter-spacing: -0.02em;
+}
+
+.timeline-body p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.83rem;
+  line-height: 1.6;
+}
+
+/* Mini test -------------------------------------------------------------- */
+
+.quiz-card {
+  max-width: 880px;
+  margin: 0 auto;
+  padding: clamp(22px, 4vw, 38px);
+  border: 1px solid var(--line);
+  border-radius: 30px;
+  background:
+    radial-gradient(80% 80% at 100% 0%, rgba(167, 139, 250, 0.09), transparent 55%),
+    linear-gradient(155deg, rgba(17, 30, 52, 0.8), rgba(8, 14, 26, 0.92));
+  box-shadow: var(--shadow);
+}
+
+.quiz-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding-bottom: 8px;
+}
+
+.quiz-top .kicker {
+  margin: 0;
+}
+
+.quiz-score {
+  display: flex;
+  align-items: baseline;
+  gap: 4px;
+  padding: 6px 13px;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.02);
+}
+
+.quiz-score strong {
+  color: var(--mint);
+  font-family: var(--display);
+  font-size: 1.02rem;
+  font-weight: 800;
+}
+
+.quiz-score span {
+  color: var(--muted);
+  font-size: 0.7rem;
+}
+
+.quiz-question {
+  padding: 22px 0;
+  border-top: 1px solid rgba(148, 163, 184, 0.1);
+}
+
+.quiz-question:first-of-type {
+  border-top: 0;
+}
+
+.quiz-q {
+  display: flex;
+  gap: 11px;
+  margin: 0 0 14px;
+  font-family: var(--display);
+  font-size: 1.02rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.5;
+}
+
+.quiz-q > span {
+  flex: 0 0 auto;
+  color: var(--mint);
+  font-family: var(--mono);
+  font-size: 0.68rem;
+  font-weight: 500;
+  letter-spacing: 0.05em;
+  padding-top: 4px;
+}
+
+.quiz-options {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.quiz-option {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 12px 15px;
+  border: 1px solid var(--line-strong);
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.02);
+  color: var(--text);
+  font-size: 0.88rem;
+  text-align: left;
+  cursor: pointer;
+  transition: 0.22s ease;
+}
+
+.quiz-option:hover:not(:disabled) {
+  border-color: rgba(94, 234, 212, 0.42);
+  background: rgba(94, 234, 212, 0.05);
+}
+
+.opt-key {
+  display: inline-grid;
+  place-items: center;
+  flex: 0 0 23px;
+  height: 23px;
+  border: 1px solid var(--line-strong);
+  border-radius: 6px;
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 0.62rem;
+}
+
+.quiz-option.is-correct {
+  border-color: rgba(94, 234, 212, 0.6);
+  background: rgba(94, 234, 212, 0.1);
+}
+
+.quiz-option.is-correct .opt-key {
+  border-color: var(--mint);
+  background: var(--mint);
+  color: #03221b;
+}
+
+.quiz-option.is-wrong {
+  border-color: rgba(251, 113, 133, 0.55);
+  background: rgba(251, 113, 133, 0.08);
+}
+
+.quiz-option.is-wrong .opt-key {
+  border-color: var(--coral);
+  background: var(--coral);
+  color: #2a0710;
+}
+
+.quiz-option:disabled {
+  cursor: default;
+  opacity: 0.75;
+}
+
+.quiz-option.is-correct:disabled,
+.quiz-option.is-wrong:disabled {
+  opacity: 1;
+}
+
+.quiz-feedback {
+  margin: 12px 0 0;
+  padding: 11px 14px;
+  border-left: 2px solid var(--mint);
+  border-radius: 0 9px 9px 0;
+  background: rgba(94, 234, 212, 0.05);
+  color: var(--muted);
+  font-size: 0.8rem;
+  line-height: 1.55;
+}
+
+.quiz-feedback.is-wrong {
+  border-left-color: var(--coral);
+  background: rgba(251, 113, 133, 0.055);
+}
+
+.quiz-bottom {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 14px;
+  padding-top: 18px;
+  border-top: 1px solid rgba(148, 163, 184, 0.1);
+}
+
+.quiz-result {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.84rem;
+}
+
+.quiz-result strong {
+  color: var(--gold);
+  font-family: var(--math);
+  font-size: 1.05rem;
+}
+
+/* CTA -------------------------------------------------------------------- */
+
+.cta-wrap {
+  max-width: var(--max);
+  margin: 0 auto;
+  padding: 20px 28px clamp(70px, 9vw, 110px);
+}
+
+.cta {
+  position: relative;
+  overflow: hidden;
+  padding: clamp(38px, 6vw, 72px) clamp(22px, 5vw, 60px);
+  border: 1px solid rgba(94, 234, 212, 0.2);
+  border-radius: 38px;
+  background:
+    radial-gradient(70% 110% at 50% 0%, rgba(94, 234, 212, 0.13), transparent 62%),
+    linear-gradient(160deg, rgba(17, 30, 52, 0.92), rgba(7, 12, 22, 0.96));
+  box-shadow: var(--shadow);
+  text-align: center;
+}
+
+.cta-glow {
+  position: absolute;
+  top: -180px;
+  left: 50%;
+  width: 520px;
+  height: 380px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(251, 191, 36, 0.16), transparent 68%);
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+
+.cta .eyebrow {
+  position: relative;
+  justify-content: center;
+  margin-bottom: 16px;
+}
+
+.cta h2 {
+  position: relative;
+  margin: 0 0 18px;
+  font-size: clamp(2.5rem, 5.6vw, 4.5rem);
+  line-height: 0.98;
+  letter-spacing: -0.055em;
+}
+
+.cta h2 em {
+  color: var(--gold);
+  font-family: var(--math);
+  font-style: italic;
+  font-weight: 400;
+}
+
+.cta-formula {
+  position: relative;
+  margin: 0 0 18px;
+  font-family: var(--math);
+  font-size: clamp(2rem, 3.5vw, 2.7rem);
+  line-height: 1.2;
+}
+
+.cta-text {
+  position: relative;
+  max-width: 56ch;
+  margin: 0 auto 28px;
+  color: var(--muted);
+  font-size: 0.95rem;
+  line-height: 1.7;
+}
+
+.cta-actions {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+/* Footer ----------------------------------------------------------------- */
+
+.site-footer {
+  border-top: 1px solid var(--line);
+  background: rgba(5, 9, 17, 0.72);
+}
+
+.footer-inner {
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) minmax(0, 0.8fr) minmax(0, 1fr);
+  gap: clamp(28px, 6vw, 70px);
+  max-width: var(--max);
+  margin: 0 auto;
+  padding: 54px 28px 42px;
+}
+
+.footer-brand .brand {
+  margin-bottom: 16px;
+}
+
+.footer-brand p {
+  max-width: 34ch;
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.82rem;
+  line-height: 1.65;
+}
+
+.footer-heading {
+  margin: 0 0 14px;
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 0.6rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.footer-nav {
+  display: grid;
+  align-content: start;
+  gap: 9px;
+}
+
+.footer-nav a {
+  width: fit-content;
+  color: var(--muted);
+  font-size: 0.82rem;
+  text-decoration: none;
+  transition: color 0.2s ease;
+}
+
+.footer-nav a:hover {
+  color: var(--mint);
+}
+
+.footer-formula p:not(.footer-heading) {
+  margin: 0 0 12px;
+  color: var(--muted);
+  font-size: 0.76rem;
+  line-height: 1.6;
+}
+
+.footer-eq {
+  margin-bottom: 8px;
+  font-family: var(--math);
+  font-size: 1.55rem;
+  line-height: 1.2;
+}
+
+.footer-top {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--mint);
+  font-size: 0.74rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.footer-top span {
+  transition: transform 0.22s ease;
+}
+
+.footer-top:hover span {
+  transform: translateY(-3px);
+}
+
+.footer-bottom {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  max-width: var(--max);
+  margin: 0 auto;
+  padding: 18px 28px 22px;
+  border-top: 1px solid rgba(148, 163, 184, 0.09);
+}
+
+.footer-bottom p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.7rem;
+}
+
+/* Paydo bo‘lish animatsiyasi -------------------------------------------- */
+
+.reveal {
+  opacity: 0;
+  transform: translateY(26px);
+  transition: opacity 0.75s var(--ease), transform 0.75s var(--ease);
+}
+
+.reveal[data-delay="1"] { transition-delay: 0.08s; }
+.reveal[data-delay="2"] { transition-delay: 0.16s; }
+.reveal[data-delay="3"] { transition-delay: 0.24s; }
+.reveal[data-delay="4"] { transition-delay: 0.32s; }
+.reveal[data-delay="5"] { transition-delay: 0.4s; }
+
+.reveal.is-visible {
+  opacity: 1;
+  transform: none;
+}
+
+.noscript {
+  position: fixed;
+  right: 16px;
+  bottom: 16px;
+  left: 16px;
+  z-index: 150;
+  padding: 13px 18px;
+  border: 1px solid rgba(251, 191, 36, 0.35);
+  border-radius: 12px;
+  background: #1a1408;
+  color: #fde68a;
+  font-size: 0.8rem;
+  text-align: center;
+}
+
+/* Moslashuv ------------------------------------------------------------- */
+
+@media (max-width: 1080px) {
+  .hero {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 0.92fr);
+  }
+
+  .proof-shell {
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr);
+  }
+
+  .nav {
+    gap: 19px;
+  }
+}
+
+@media (max-width: 940px) {
+  .theorem-grid,
+  .proof-shell,
+  .calc-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .proof-side {
+    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+    align-items: start;
+  }
+
+  .proof-equation-card {
+    grid-column: 1 / -1;
+  }
+
+  .proof-steps {
+    padding-top: 0;
+  }
+
+  .calc-visual {
+    min-height: 420px;
+  }
+
+  .section-head {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 20px;
+  }
+
+  .section-lede {
+    flex-basis: auto;
+    max-width: 60ch;
+  }
+
+  .methods-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .app-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .app-card:last-child {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 880px) {
+  .header-inner {
+    gap: 14px;
+    padding: 12px 20px;
+  }
+
+  .menu-toggle {
+    display: block;
+    margin-left: auto;
+  }
+
+  .header-cta {
+    display: none;
+  }
+
+  .nav {
+    position: absolute;
+    top: calc(100% + 10px);
+    right: 16px;
+    left: 16px;
+    z-index: 60;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 2px;
+    margin: 0;
+    padding: 10px;
+    border: 1px solid var(--line-strong);
+    border-radius: 18px;
+    background: rgba(7, 12, 22, 0.98);
+    box-shadow: 0 30px 60px -24px rgba(0, 0, 0, 0.9);
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(-8px);
+    transition: opacity 0.25s ease, transform 0.25s ease, visibility 0.25s;
+  }
+
+  .nav.is-open {
+    opacity: 1;
+    visibility: visible;
+    transform: none;
+  }
+
+  .nav-link {
+    padding: 12px 14px;
+    border-radius: 10px;
+    font-size: 0.9rem;
+  }
+
+  .nav-link::after {
+    display: none;
+  }
+
+  .nav-link.is-active {
+    background: rgba(94, 234, 212, 0.08);
+    color: var(--mint);
+  }
+
+  .hero {
+    grid-template-columns: 1fr;
+    gap: 44px;
+    min-height: 0;
+    padding-top: clamp(44px, 8vh, 76px);
+  }
+
+  .hero-copy {
+    max-width: 640px;
+  }
+
+  .hero-visual {
+    width: 100%;
+    max-width: 530px;
+    margin: 0 auto;
+  }
+
+  .hero h1 {
+    font-size: clamp(3.4rem, 11vw, 5.2rem);
+  }
+
+  .timeline {
+    max-width: none;
+  }
+}
+
+@media (max-width: 720px) {
+  .section {
+    padding: 74px 20px;
+  }
+
+  .section-head {
+    margin-bottom: 36px;
+  }
+
+  .hero {
+    padding-right: 20px;
+    padding-left: 20px;
+  }
+
+  .hero-stats {
+    margin-top: 34px;
+  }
+
+  .proof-stage-card {
+    padding: 12px;
+    border-radius: 24px;
+  }
+
+  #proofSvg {
+    max-height: none;
+    padding: 2px;
+  }
+
+  .proof-side {
+    grid-template-columns: 1fr;
+  }
+
+  .proof-equation-card {
+    grid-column: auto;
+  }
+
+  .proof-toolbar {
+    padding: 2px 2px 12px;
+  }
+
+  .proof-caption {
+    margin: 11px 2px 2px;
+  }
+
+  .app-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .app-card:last-child {
+    grid-column: auto;
+  }
+
+  .quiz-options {
+    grid-template-columns: 1fr;
+  }
+
+  .cta-wrap {
+    padding-right: 20px;
+    padding-left: 20px;
+  }
+
+  .cta {
+    border-radius: 28px;
+  }
+
+  .footer-inner {
+    grid-template-columns: 1fr 1fr;
+    padding: 44px 20px 34px;
+  }
+
+  .footer-brand {
+    grid-column: 1 / -1;
+  }
+
+  .footer-bottom {
+    padding-right: 20px;
+    padding-left: 20px;
+  }
+
+  .timeline-item {
+    grid-template-columns: 1fr;
+    gap: 5px;
+    padding: 18px 20px;
+  }
+
+  .timeline-dot {
+    top: 25px;
+    left: -26px;
+  }
+
+  .timeline {
+    padding-left: 26px;
+  }
+
+  .calc-visual {
+    padding: 16px;
+  }
+
+  .calc-svg-wrap {
+    min-height: 300px;
+  }
+}
+
+@media (max-width: 540px) {
+  .header-inner {
+    padding: 10px 16px;
+  }
+
+  .brand {
+    font-size: 1.02rem;
+  }
+
+  .brand-mark {
+    width: 38px;
+    height: 38px;
+    border-radius: 11px;
+  }
+
+  .hero h1 {
+    font-size: clamp(3rem, 13.5vw, 4.2rem);
+  }
+
+  .hero-lede {
+    font-size: 0.96rem;
+  }
+
+  .hero-formula {
+    padding: 12px 17px;
+    gap: 10px;
+  }
+
+  .hero-float--formula {
+    top: 12%;
+    right: 2px;
+    font-size: 0.98rem;
+  }
+
+  .hero-float--badge {
+    bottom: 4%;
+    left: 2px;
+    font-size: 0.68rem;
+  }
+
+  .hero-stats > div {
+    padding: 0 14px;
+  }
+
+  .hero-stats dt {
+    font-size: 1.3rem;
+  }
+
+  .hero-stats dd {
+    font-size: 0.58rem;
+    letter-spacing: 0.09em;
+  }
+
+  .hero-actions .btn {
+    flex: 1 1 100%;
+  }
+
+  .section {
+    padding: 62px 16px;
+  }
+
+  .section-head h2 {
+    font-size: clamp(2.1rem, 9vw, 2.9rem);
+  }
+
+  .proof-buttons {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .proof-buttons .btn {
+    flex: 1 1 auto;
+  }
+
+  .state-switch {
+    width: 100%;
+  }
+
+  .state-btn {
+    flex: 1 1 0;
+    justify-content: center;
+    font-size: 0.7rem;
+  }
+
+  .state-btn span {
+    display: none;
+  }
+
+  .proof-controls {
+    padding: 17px 18px;
+  }
+
+  .calc-result {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .calc-chips {
+    width: 100%;
+  }
+
+  .calc-chip {
+    min-width: 0;
+  }
+
+  .calc-presets .preset {
+    flex: 1 1 auto;
+    text-align: center;
+  }
+
+  .calc-presets .preset--random {
+    margin-left: 0;
+  }
+
+  .quiz-q {
+    font-size: 0.96rem;
+  }
+
+  .quiz-bottom {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .cta h2 {
+    font-size: clamp(2.2rem, 10vw, 3rem);
+  }
+
+  .cta-actions .btn {
+    flex: 1 1 100%;
+  }
+
+  .footer-inner {
+    grid-template-columns: 1fr;
+    gap: 28px;
+  }
+
+  .footer-brand {
+    grid-column: auto;
+  }
+
+  .footer-bottom {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+
+  .reveal {
+    opacity: 1;
+    transform: none;
+  }
+
+  .marquee-track {
+    animation: none;
+    transform: none;
+  }
+}
+
+
+
+  
+/* Analitik geometriya va trigonometriya laboratoriyalari */
+.math-lab-section{scroll-margin-top:100px}.mathlab-grid{display:grid;grid-template-columns:minmax(290px,.78fr) minmax(0,1.22fr);gap:20px;align-items:stretch}.mathlab-panel,.mathlab-graph-card,.trig-lab-card,.trig-mini-graph{background:linear-gradient(145deg,rgba(17,30,52,.96),rgba(8,17,31,.96));border:1px solid var(--line-strong);border-radius:22px;box-shadow:var(--shadow)}.mathlab-panel{padding:clamp(18px,2.5vw,28px)}.mathlab-kicker{font:700 .68rem var(--mono);letter-spacing:.13em;color:var(--mint);display:block;margin-bottom:12px}.mathlab-label{display:block;color:var(--muted);font-size:.82rem;margin-bottom:7px}.mathlab-equation-input{display:flex;gap:8px}.mathlab-equation-input input,.mathlab-fields input{width:100%;min-width:0;border:1px solid var(--line-strong);border-radius:11px;background:#07101d;color:var(--text);padding:12px;font: .92rem var(--mono);outline:none}.mathlab-equation-input input:focus,.mathlab-fields input:focus{border-color:var(--mint);box-shadow:0 0 0 3px rgba(94,234,212,.1)}.mathlab-action,.mathlab-presets button,.trig-presets button{border:1px solid rgba(94,234,212,.28);background:rgba(94,234,212,.1);color:var(--mint);border-radius:10px;padding:10px 13px;font-weight:700;cursor:pointer;white-space:nowrap}.mathlab-hint,.mathlab-status{font-size:.75rem;color:var(--muted);margin:9px 0 0}.mathlab-divider{height:1px;background:var(--line);margin:22px 0}.mathlab-fields{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}.mathlab-fields label{font-size:.74rem;color:var(--muted)}.mathlab-fields input{display:block;margin-top:6px;padding:10px 8px}.mathlab-presets{display:flex;gap:7px;flex-wrap:wrap;margin-top:13px}.mathlab-presets button{font-size:.7rem;padding:8px 10px}.mathlab-readout{margin-top:18px;padding:15px;border-radius:14px;background:rgba(94,234,212,.07);border:1px solid rgba(94,234,212,.16)}.mathlab-readout span{display:block;color:var(--muted);font-size:.72rem}.mathlab-readout strong{display:block;color:var(--mint);font:700 1.05rem var(--mono);overflow-wrap:anywhere;margin:7px 0}.mathlab-graph-card{padding:18px;min-width:0}.mathlab-graph-top{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font:700 .65rem var(--mono);letter-spacing:.1em;color:var(--muted);margin-bottom:10px}.mathlab-live-dot{color:var(--mint)}.mathlab-graph-card svg,.trig-visual-wrap svg{display:block;width:100%;height:auto}.mathlab-legend{display:flex;justify-content:center;gap:17px;flex-wrap:wrap;color:var(--muted);font-size:.72rem}.mathlab-legend span{display:flex;align-items:center;gap:7px}.mathlab-legend i{width:9px;height:9px;border-radius:50%;display:inline-block}.legend-circle{background:#5eead4}.legend-center{background:#fb7185}.legend-radius{background:#fbbf24}.trig-lab-card{display:grid;grid-template-columns:minmax(270px,.72fr) minmax(0,1.28fr);gap:16px;padding:clamp(16px,2.5vw,26px)}.trig-controls{padding:8px}.trig-angle-head{display:flex;align-items:end;justify-content:space-between;margin-bottom:14px}.trig-angle-head strong{font:800 2.6rem var(--display);display:block;color:var(--text);line-height:1.1}.trig-rad{font:700 .9rem var(--mono);color:var(--mint);padding:8px 11px;background:rgba(94,234,212,.08);border-radius:9px}.trig-slider{width:100%;accent-color:var(--mint);cursor:pointer}.trig-range-labels{display:flex;justify-content:space-between;color:var(--muted);font: .65rem var(--mono)}.trig-presets{display:flex;gap:6px;flex-wrap:wrap;margin:15px 0 20px}.trig-presets button{font-size:.7rem;padding:7px 10px}.trig-values{display:grid;grid-template-columns:1fr 1fr;gap:9px}.trig-value{padding:12px;border-radius:13px;background:rgba(255,255,255,.035);border:1px solid var(--line)}.trig-value span,.trig-value small{display:block;color:var(--muted);font-size:.72rem}.trig-value strong{display:block;font:700 1.25rem var(--mono);margin:5px 0;overflow-wrap:anywhere}.trig-sin strong,.trig-sin-text{color:#5eead4!important}.trig-cos strong,.trig-cos-text{color:#fbbf24!important}.trig-tan strong,.trig-tan-text{color:#fb7185!important}.trig-cot strong,.trig-cot-text{color:#a78bfa!important}.trig-note{font-size:.73rem;color:var(--muted);margin:14px 0 0;overflow-wrap:anywhere}.trig-visual-wrap{min-width:0;border-radius:17px;background:radial-gradient(ellipse at center,#152945,#07101d 78%);border:1px solid var(--line);padding:14px}.legend-sin{background:#5eead4}.legend-cos{background:#fbbf24}.legend-tan{background:#fb7185}.legend-cot{background:#a78bfa}.trig-graphs-wrap{margin-top:26px;padding:clamp(18px,3vw,28px);border:1px solid var(--line);border-radius:22px;background:rgba(13,23,41,.72)}.trig-graphs-head{display:flex;justify-content:space-between;align-items:end;gap:15px;margin-bottom:18px}.trig-graphs-head .eyebrow{margin-bottom:5px}.trig-graphs-head h3{margin:0;font-size:clamp(1.4rem,3vw,2rem)}.trig-graphs-head p{max-width:330px;color:var(--muted);font-size:.76rem;margin:0}.trig-graphs-grid{display:grid;grid-template-columns:1fr 1fr;gap:13px}.trig-mini-graph{padding:14px;min-width:0;box-shadow:none}.trig-mini-graph h4{font-size:.92rem;margin:0 0 7px}.trig-mini-graph svg{display:block;width:100%;height:auto}.trig-mini-graph svg text,.mathlab-graph-card svg text,.trig-visual-wrap svg text{font-family:var(--mono)}@media(max-width:900px){.mathlab-grid,.trig-lab-card{grid-template-columns:1fr}.trig-controls{order:1}.trig-visual-wrap{order:2}}@media(max-width:580px){.trig-graphs-grid{grid-template-columns:1fr}.trig-graphs-head{align-items:flex-start;flex-direction:column}.mathlab-equation-input{flex-direction:column}.mathlab-action{width:100%}.mathlab-fields{grid-template-columns:1fr 1fr}.mathlab-fields label:last-child{grid-column:1/-1}}
+
+</style>
+</head>
+<body>
+  <a class="skip-link" href="#main">Asosiy mazmunga o‘tish</a>
+
+  <div class="bg-decor" aria-hidden="true">
+    <div class="bg-grid"></div>
+    <div class="aurora aurora--mint"></div>
+    <div class="aurora aurora--violet"></div>
+    <div class="aurora aurora--gold"></div>
+  </div>
+
+  <header class="site-header" id="siteHeader">
+    <div class="header-inner">
+      <a class="brand" href="#top" aria-label="PifagorLab — bosh sahifa">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 40 40" fill="none">
+            <path d="M8 32V9l23 23H8Z" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round"/>
+            <path d="M8 32h23" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" opacity=".5"/>
+            <circle cx="8" cy="32" r="2.4" fill="currentColor"/>
+          </svg>
+        </span>
+        <span class="brand-text">Pifagor<span>Lab</span></span>
+      </a>
+
+      <nav class="nav" id="mainNav" aria-label="Asosiy navigatsiya">
+        <a class="nav-link" href="#teorema">Teorema</a>
+        <a class="nav-link" href="#isbot">Isbot</a>
+        <a class="nav-link" href="#usullar">Usullar</a>
+        <a class="nav-link" href="#kalkulyator">Kalkulyator</a>
+        <a class="nav-link" href="#aylana-lab">Aylana grafigi</a>
+        <a class="nav-link" href="#trig-lab">Trigonometriya</a>
+        <a class="nav-link" href="#tarix">Tarix</a>
+      </nav>
+
+      <a class="header-cta" href="#isbot">
+        <span>Animatsiyani ko‘rish</span>
+        <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4 10h12M11 5l5 5-5 5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </a>
+
+      <button class="menu-toggle" id="menuToggle" aria-expanded="false" aria-controls="mainNav" aria-label="Menyuni ochish">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </header>
+
+  <main id="main">
+    <span id="top" class="anchor"></span>
+
+    <section class="hero" aria-labelledby="heroTitle">
+      <div class="hero-copy">
+        <p class="eyebrow reveal"><span class="eyebrow-dot"></span> Interaktiv geometriya · 8–9 sinf</p>
+        <h1 class="reveal" data-delay="1" id="heroTitle">Pifagor<br><em>teoremasi</em></h1>
+        <p class="hero-lede reveal" data-delay="2">To‘g‘ri burchakli uchburchakning gipotenuzasi kvadrati katetlari kvadratlarining yig‘indisiga teng. Kvadratlarni <strong>qo‘zg‘atib</strong>, isbotni o‘z ko‘zingiz bilan ko‘ring.</p>
+
+        <div class="hero-formula reveal" data-delay="3" aria-label="Pifagor formulasi: a kvadrat qo‘shimcha b kvadrat teng c kvadrat">
+          <span class="formula-term formula-term--a">a<sup>2</sup></span>
+          <span class="formula-op">+</span>
+          <span class="formula-term formula-term--b">b<sup>2</sup></span>
+          <span class="formula-op">=</span>
+          <span class="formula-term formula-term--c">c<sup>2</sup></span>
+        </div>
+
+        <div class="hero-actions reveal" data-delay="4">
+          <a class="btn btn--primary" href="#isbot">
+            Isbotni ko‘rish
+            <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M10 4v12M5 11l5 5 5-5" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </a>
+          <a class="btn btn--ghost" href="#kalkulyator">
+            c ni hisoblash
+            <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4 10h12M11 5l5 5-5 5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </a>
+        </div>
+
+        <dl class="hero-stats reveal" data-delay="5">
+          <div><dt>3</dt><dd>isbot usuli</dd></div>
+          <div><dt>1</dt><dd>interaktiv model</dd></div>
+          <div><dt>2500+</dt><dd>yillik tarix</dd></div>
+        </dl>
+      </div>
+
+      <div class="hero-visual reveal" data-delay="2">
+        <div class="hero-halo" aria-hidden="true"></div>
+        <svg class="hero-figure" viewBox="0 0 640 620" role="img" aria-labelledby="heroFigTitle heroFigDesc">
+          <title id="heroFigTitle">To‘g‘ri burchakli uchburchak va uning uch tomonidagi kvadratlar</title>
+          <desc id="heroFigDesc">Katetlari 3 va 4, gipotenuzasi 5 bo‘lgan uchburchak. Har bir tomon ustida kvadrat chizilgan: a kvadrat, b kvadrat va c kvadrat.</desc>
+          <defs>
+            <radialGradient id="heroGlow" cx="50%" cy="45%" r="55%">
+              <stop offset="0%" stop-color="#5eead4" stop-opacity=".16"/>
+              <stop offset="100%" stop-color="#5eead4" stop-opacity="0"/>
+            </radialGradient>
+            <linearGradient id="heroCGrad" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#fbbf24" stop-opacity=".28"/>
+              <stop offset="100%" stop-color="#fb7185" stop-opacity=".1"/>
+            </linearGradient>
+          </defs>
+          <circle cx="320" cy="320" r="278" fill="url(#heroGlow)"/>
+          <circle class="hero-ring" cx="320" cy="330" r="268" fill="none" stroke="rgba(94,234,212,.22)" stroke-width="1.2" stroke-dasharray="3 12"/>
+          <g class="hero-square hero-square--b">
+            <rect x="30" y="210" width="200" height="200" rx="3" fill="rgba(94,234,212,.08)" stroke="#5eead4" stroke-width="2"/>
+            <text x="130" y="316" text-anchor="middle" class="hero-sq-label hero-sq-label--b">b²</text>
+          </g>
+          <g class="hero-square hero-square--a">
+            <rect x="230" y="410" width="170" height="170" rx="3" fill="rgba(251,113,133,.08)" stroke="#fb7185" stroke-width="2"/>
+            <text x="315" y="502" text-anchor="middle" class="hero-sq-label hero-sq-label--a">a²</text>
+          </g>
+          <g class="hero-square hero-square--c">
+            <polygon points="230,210 400,410 600,240 430,40" fill="url(#heroCGrad)" stroke="#fbbf24" stroke-width="2.2"/>
+            <text x="415" y="238" text-anchor="middle" class="hero-sq-label hero-sq-label--c">c²</text>
+          </g>
+          <g class="hero-triangle">
+            <polygon points="230,410 400,410 230,210" fill="rgba(255,255,255,.035)" stroke="rgba(233,238,249,.72)" stroke-width="2.2"/>
+            <path d="M230 385v25h25" fill="none" stroke="rgba(233,238,249,.6)" stroke-width="1.8"/>
+            <text x="310" y="398" text-anchor="middle" class="hero-side-label hero-side-label--a">a</text>
+            <text x="208" y="314" text-anchor="middle" class="hero-side-label hero-side-label--b">b</text>
+            <text x="315" y="300" text-anchor="middle" class="hero-side-label hero-side-label--c">c</text>
+          </g>
+          <g class="hero-points">
+            <circle cx="230" cy="410" r="5" fill="#fb7185"/>
+            <circle cx="400" cy="410" r="5" fill="#5eead4"/>
+            <circle cx="230" cy="210" r="5" fill="#fbbf24"/>
+          </g>
+          <g class="hero-dots" aria-hidden="true">
+            <circle cx="525" cy="110" r="3" fill="#5eead4"/>
+            <circle cx="90" cy="470" r="3" fill="#a78bfa"/>
+            <circle cx="560" cy="520" r="2.5" fill="#fbbf24"/>
+            <circle cx="70" cy="120" r="2.5" fill="#fb7185"/>
+          </g>
+        </svg>
+        <div class="hero-float hero-float--formula" aria-hidden="true">a² + b² = c²</div>
+        <div class="hero-float hero-float--badge" aria-hidden="true"><span class="pulse-dot"></span> 3–4–5 uchligi</div>
+      </div>
+    </section>
+
+    <div class="marquee" aria-hidden="true">
+      <div class="marquee-track">
+        <span>a² + b² = c²</span><i>◆</i><span>Kvadratlar</span><i>◆</i><span>Isbot</span><i>◆</i><span>Geometriya</span><i>◆</i><span>3 · 4 · 5</span><i>◆</i><span>Pifagor</span><i>◆</i>
+        <span>a² + b² = c²</span><i>◆</i><span>Kvadratlar</span><i>◆</i><span>Isbot</span><i>◆</i><span>Geometriya</span><i>◆</i><span>3 · 4 · 5</span><i>◆</i><span>Pifagor</span><i>◆</i>
+      </div>
+    </div>
+
+    <section class="section" id="teorema" aria-labelledby="teoremaTitle">
+      <div class="section-head reveal">
+        <div>
+          <p class="eyebrow"><span class="eyebrow-num">01</span> Ta’rif</p>
+          <h2 id="teoremaTitle">Uch tomon.<br>Bitta <em>qonun</em>.</h2>
+        </div>
+        <p class="section-lede">Teorema uchburchakning uchta tomoni orasidagi munosabatni birgina tenglikka jamlaydi. Uni tushunish uchun avval uchta so‘zni bilish kifoya.</p>
+      </div>
+
+      <div class="theorem-grid">
+        <article class="theorem-main reveal">
+          <div class="theorem-badge"><span>∠</span> 90°</div>
+          <p class="kicker">To‘g‘ri burchakli uchburchak uchun</p>
+          <div class="formula-xl" aria-label="a kvadrat qo‘shimcha b kvadrat teng c kvadrat">
+            <span class="t-a">a<sup>2</sup></span>
+            <span class="formula-op">+</span>
+            <span class="t-b">b<sup>2</sup></span>
+            <span class="formula-op">=</span>
+            <span class="t-c">c<sup>2</sup></span>
+          </div>
+          <p class="theorem-text">Gipotenuzaning kvadrati — katetlar kvadratlarining yig‘indisi. Boshqacha aytganda, ikki kichik kvadrat birgalikda katta kvadratni to‘ldiradi.</p>
+
+          <div class="legend-row">
+            <span class="legend-item"><i class="legend-dot legend-dot--a"></i> a — katet</span>
+            <span class="legend-item"><i class="legend-dot legend-dot--b"></i> b — katet</span>
+            <span class="legend-item"><i class="legend-dot legend-dot--c"></i> c — gipotenuza</span>
+          </div>
+
+          <div class="example-strip">
+            <span class="example-label">Misol</span>
+            <span class="example-math">3<sup>2</sup> + 4<sup>2</sup> = 9 + 16 = 25 = 5<sup>2</sup></span>
+          </div>
+          <p class="theorem-note">Teorema faqat to‘g‘ri burchakli uchburchaklar uchun o‘rinli.</p>
+        </article>
+
+        <div class="term-cards">
+          <article class="term-card reveal" data-delay="1">
+            <div class="term-icon term-icon--a">a</div>
+            <div>
+              <p class="term-index">01 · Katet</p>
+              <h3>Qisqa tomon</h3>
+              <p>To‘g‘ri burchakni hosil qiluvchi ikki tomondan biri. Ular o‘zaro perpendikulyar.</p>
+            </div>
+          </article>
+          <article class="term-card reveal" data-delay="2">
+            <div class="term-icon term-icon--b">b</div>
+            <div>
+              <p class="term-index">02 · Katet</p>
+              <h3>Ikkinchi tomon</h3>
+              <p>To‘g‘ri burchakning ikkinchi tomoni. Ikkala katet birgalikda gipotenuzani “quradi”.</p>
+            </div>
+          </article>
+          <article class="term-card reveal" data-delay="3">
+            <div class="term-icon term-icon--c">c</div>
+            <div>
+              <p class="term-index">03 · Gipotenuza</p>
+              <h3>Eng uzun tomon</h3>
+              <p>To‘g‘ri burchak qarshisida yotuvchi tomon. U har doim katetlarning har biridan uzunroq.</p>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section--proof" id="isbot" aria-labelledby="proofTitle">
+      <div class="section-head reveal">
+        <div>
+          <p class="eyebrow"><span class="eyebrow-num">02</span> Asosiy isbot</p>
+          <h2 id="proofTitle">Kvadratlarni<br><em>qayta joylang</em>.</h2>
+        </div>
+        <p class="section-lede">Bitta katta kvadrat, ichida to‘rtta bir xil uchburchak. Ularni ikki xil joylashtiramiz. Tashqi kvadrat o‘zgarmaydi — demak, bo‘sh joy ham o‘zgarmaydi.</p>
+      </div>
+
+      <div class="proof-shell">
+        <div class="proof-stage-card reveal">
+          <div class="proof-toolbar">
+            <div class="state-switch" role="group" aria-label="Isbot holatini tanlash">
+              <button class="state-btn is-active" type="button" data-proof-state="a" aria-pressed="true">A holat <span>c²</span></button>
+              <button class="state-btn" type="button" data-proof-state="b" aria-pressed="false">B holat <span>a² + b²</span></button>
+            </div>
+            <div class="proof-buttons">
+              <button class="btn btn--primary btn--small" id="proofPlay" type="button">
+                <svg class="icon-play" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M7 4.5v11l9-5.5-9-5.5Z"/></svg>
+                <svg class="icon-pause" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true" hidden><path d="M6 4h3v12H6zM11 4h3v12h-3z"/></svg>
+                <span class="play-label">O‘ynatish</span>
+              </button>
+              <button class="icon-btn" id="proofReset" type="button" aria-label="Animatsiyani boshidan boshlash" title="Boshidan boshlash">
+                <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4.5 8A6 6 0 1 1 4 12" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M4 4v4.5h4.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </button>
+            </div>
+          </div>
+
+          <div class="proof-canvas">
+            <svg id="proofSvg" viewBox="0 0 7 7" role="img" aria-labelledby="proofSvgTitle proofSvgDesc"></svg>
+          </div>
+
+          <div class="proof-caption" id="proofCaption" aria-live="polite">
+            <span class="caption-kicker">A holat</span>
+            <span class="caption-text">Markazdagi bo‘sh kvadrat — c².</span>
+          </div>
+        </div>
+
+        <aside class="proof-side reveal" data-delay="1">
+          <div class="proof-equation-card">
+            <p class="kicker">Hozirgi uchburchak</p>
+            <div class="proof-eq" id="proofFormula" aria-live="polite"><span class="t-a">3²</span> + <span class="t-b">4²</span> = <span class="t-c">25</span></div>
+            <p class="proof-c" id="proofC">c = 5</p>
+          </div>
+
+          <ol class="proof-steps" id="proofSteps">
+            <li class="proof-step is-active" data-step="1"><span>01</span><p>Tomonlari <b>a + b</b> bo‘lgan katta kvadrat chizing.</p></li>
+            <li class="proof-step is-active" data-step="2"><span>02</span><p>Ichiga <b>4 ta bir xil</b> to‘g‘ri burchakli uchburchak joylashtiring.</p></li>
+            <li class="proof-step is-active" data-step="3"><span>03</span><p><b>A holat:</b> markazda bo‘sh <b>c²</b> kvadrat qoladi.</p></li>
+            <li class="proof-step" data-step="4"><span>04</span><p><b>B holat:</b> bo‘sh joy <b>a² + b²</b> ga teng bo‘ladi.</p></li>
+            <li class="proof-step" data-step="5"><span>05</span><p>Bo‘sh joy o‘zgarmadi, demak <b>c² = a² + b²</b>.</p></li>
+          </ol>
+
+          <div class="proof-controls">
+            <div class="control-head"><span>O‘lchamlarni o‘zgartiring</span><span class="control-hint">1–20</span></div>
+            <label class="range-row" for="proofA">
+              <span class="range-label range-label--a">a</span>
+              <input id="proofA" type="range" min="1" max="20" step="1" value="3" aria-label="a katet uzunligi">
+              <output id="proofAVal" for="proofA">3</output>
+            </label>
+            <label class="range-row" for="proofB">
+              <span class="range-label range-label--b">b</span>
+              <input id="proofB" type="range" min="1" max="20" step="1" value="4" aria-label="b katet uzunligi">
+              <output id="proofBVal" for="proofB">4</output>
+            </label>
+            <div class="preset-row" role="group" aria-label="Tayyor uchburchaklar">
+              <button class="preset" type="button" data-preset="3,4">3–4–5</button>
+              <button class="preset" type="button" data-preset="5,12">5–12–13</button>
+              <button class="preset" type="button" data-preset="8,15">8–15–17</button>
+            </div>
+            <p class="control-note">a va b ni o‘zgartirsangiz ham isbot o‘z kuchida qoladi.</p>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <section class="section" id="usullar" aria-labelledby="usullarTitle">
+      <div class="section-head reveal">
+        <div>
+          <p class="eyebrow"><span class="eyebrow-num">03</span> Yana ikkita isbot</p>
+          <h2 id="usullarTitle">Bir teorema.<br>Uch xil <em>yo‘l</em>.</h2>
+        </div>
+        <p class="section-lede">Pifagor teoremasi bir necha usulda isbotlanadi. Geron yuz va ichki aylanadan, o‘xshash uchburchaklar usuli esa balandlikdan foydalanadi.</p>
+      </div>
+
+      <div class="methods-grid">
+        <article class="method-card reveal">
+          <div class="method-head">
+            <span class="method-num">01</span>
+            <div>
+              <p class="kicker">Yuz va ichki aylana</p>
+              <h3>Geron usuli</h3>
+            </div>
+          </div>
+
+          <div class="method-figure">
+            <svg viewBox="0 0 420 410" role="img" aria-labelledby="geronTitle geronDesc">
+              <title id="geronTitle">Geron usuli: to‘g‘ri burchakli uchburchak va ichki chizilgan aylana</title>
+              <desc id="geronDesc">Katetlari 3 va 4, gipotenuzasi 5 bo‘lgan uchburchak. Ichki aylana radiusi 1. Aylana uch tomonga urinadi.</desc>
+              <defs>
+                <radialGradient id="geronFill" cx="50%" cy="50%" r="60%">
+                  <stop offset="0%" stop-color="#5eead4" stop-opacity=".16"/>
+                  <stop offset="100%" stop-color="#5eead4" stop-opacity=".03"/>
+                </radialGradient>
+              </defs>
+              <polygon points="90,350 270,350 90,110" fill="url(#geronFill)" stroke="rgba(233,238,249,.55)" stroke-width="1.8"/>
+              <circle class="geron-circle" cx="150" cy="290" r="60" fill="rgba(251,191,36,.07)" stroke="#fbbf24" stroke-width="1.8" stroke-dasharray="5 6"/>
+              <circle cx="150" cy="290" r="60" fill="none" stroke="rgba(251,191,36,.28)" stroke-width="8" opacity=".35"/>
+              <g stroke="#fbbf24" stroke-width="1.3" stroke-dasharray="3 4" opacity=".8">
+                <path d="M150 290H90"/>
+                <path d="M150 290V350"/>
+                <path d="M150 290L198 254"/>
+              </g>
+              <circle cx="150" cy="290" r="3.5" fill="#fbbf24"/>
+              <circle cx="90" cy="290" r="3.2" fill="#fbbf24"/>
+              <circle cx="150" cy="350" r="3.2" fill="#fbbf24"/>
+              <circle cx="198" cy="254" r="3.2" fill="#fbbf24"/>
+              <path d="M90 335h15v15" fill="none" stroke="rgba(233,238,249,.5)" stroke-width="1.5"/>
+              <g font-family="STIX Two Text, Georgia, serif" font-style="italic" font-size="17" fill="#e9eef9">
+                <text x="180" y="342" text-anchor="middle" fill="#fb7185">a</text>
+                <text x="73" y="234" text-anchor="middle" fill="#5eead4">b</text>
+                <text x="203" y="213" text-anchor="middle" fill="#fbbf24">c</text>
+                <text x="119" y="278" text-anchor="middle" fill="#fbbf24">r</text>
+              </g>
+              <g font-family="Manrope, sans-serif" font-size="11" fill="#9fb0c9" letter-spacing=".08em">
+                <text x="150" y="387" text-anchor="middle">S = p · r</text>
+              </g>
+            </svg>
+          </div>
+
+          <ol class="method-steps">
+            <li><span class="eq-line">S = <span class="frac"><span>a · b</span><span>2</span></span></span><p>To‘g‘ri burchakli uchburchak yuzi.</p></li>
+            <li><span class="eq-line">p = <span class="frac"><span>a + b + c</span><span>2</span></span></span><p>Yarim perimetr.</p></li>
+            <li><span class="eq-line">r = <span class="frac"><span>a + b − c</span><span>2</span></span></span><p>Ichki aylana radiusi (urinish kesmalaridan).</p></li>
+            <li><span class="eq-line">S = p · r <span class="arrow">⇒</span> <span class="frac"><span>a · b</span><span>2</span></span> = <span class="frac"><span>(a + b + c)(a + b − c)</span><span>4</span></span></span><p>Yuzni ikki usulda yozamiz.</p></li>
+            <li><span class="eq-line">2ab = (a + b)² − c² <span class="arrow">⇒</span> <b>c² = a² + b²</b></span><p>Qavslarni ochib, soddalashtiramiz.</p></li>
+          </ol>
+          <div class="method-conclusion"><span>Natija</span><strong>c² = a² + b²</strong></div>
+        </article>
+
+        <article class="method-card reveal" data-delay="1">
+          <div class="method-head">
+            <span class="method-num">02</span>
+            <div>
+              <p class="kicker">Balandlik va o‘xshashlik</p>
+              <h3>O‘xshash uchburchaklar</h3>
+            </div>
+          </div>
+
+          <div class="method-figure">
+            <svg viewBox="0 0 380 390" role="img" aria-labelledby="simTitle simDesc">
+              <title id="simTitle">O‘xshash uchburchaklar usuli: gipotenuzaga tushirilgan balandlik</title>
+              <desc id="simDesc">To‘g‘ri burchakdan gipotenuzaga CD balandlik tushirilgan. Uchburchak ikki kichik o‘xshash uchburchakka bo‘linadi.</desc>
+              <defs>
+                <linearGradient id="simFillA" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0%" stop-color="#5eead4" stop-opacity=".14"/>
+                  <stop offset="100%" stop-color="#5eead4" stop-opacity=".02"/>
+                </linearGradient>
+                <linearGradient id="simFillB" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0%" stop-color="#a78bfa" stop-opacity=".14"/>
+                  <stop offset="100%" stop-color="#a78bfa" stop-opacity=".02"/>
+                </linearGradient>
+              </defs>
+              <polygon points="80,90 80,330 195,244" fill="url(#simFillA)" stroke="rgba(94,234,212,.45)" stroke-width="1.4"/>
+              <polygon points="80,330 260,330 195,244" fill="url(#simFillB)" stroke="rgba(167,139,250,.45)" stroke-width="1.4"/>
+              <polygon points="80,90 260,330 80,330" fill="none" stroke="rgba(233,238,249,.55)" stroke-width="1.8"/>
+              <path d="M80 330 195 244" fill="none" stroke="#fbbf24" stroke-width="1.6" stroke-dasharray="4 5"/>
+              <path d="M80 315h15v15" fill="none" stroke="rgba(233,238,249,.5)" stroke-width="1.5"/>
+              <circle cx="195" cy="244" r="4" fill="#fbbf24"/>
+              <circle cx="80" cy="90" r="3.5" fill="#5eead4"/>
+              <circle cx="260" cy="330" r="3.5" fill="#a78bfa"/>
+              <circle cx="80" cy="330" r="3.5" fill="#fb7185"/>
+              <g font-family="STIX Two Text, Georgia, serif" font-style="italic" font-size="17" fill="#e9eef9">
+                <text x="137" y="159" text-anchor="middle" fill="#5eead4">p</text>
+                <text x="231" y="305" text-anchor="middle" fill="#a78bfa">q</text>
+                <text x="125" y="294" text-anchor="middle" fill="#fbbf24">h</text>
+                <text x="68" y="220" text-anchor="middle" fill="#5eead4">b</text>
+                <text x="170" y="322" text-anchor="middle" fill="#fb7185">a</text>
+                <text x="162" y="148" text-anchor="middle" fill="#fbbf24">c</text>
+              </g>
+              <g font-family="Manrope, sans-serif" font-size="11" fill="#9fb0c9" letter-spacing=".08em">
+                <text x="195" y="228" text-anchor="middle">D</text>
+                <text x="195" y="380" text-anchor="middle">a² + b² = c(p + q) = c²</text>
+              </g>
+            </svg>
+          </div>
+
+          <ol class="method-steps">
+            <li><span class="eq-line">CD ⟂ AB</span><p>To‘g‘ri burchakdan gipotenuzaga balandlik tushiramiz.</p></li>
+            <li><span class="eq-line">△ACD ~ △ABC, △CBD ~ △ABC</span><p>Hosil bo‘lgan kichik uchburchaklar kattasiga o‘xshash.</p></li>
+            <li><span class="eq-line">b² = c · p, a² = c · q</span><p>O‘xshashlikdan proporsional kesmalar kelib chiqadi.</p></li>
+            <li><span class="eq-line">a² + b² = c(p + q) = c · c = c²</span><p>p + q = c bo‘lgani uchun natija tayyor.</p></li>
+          </ol>
+          <div class="method-conclusion"><span>Natija</span><strong>c² = a² + b²</strong></div>
+        </article>
+      </div>
+    </section>
+
+    <section class="section" id="kalkulyator" aria-labelledby="calcTitle">
+      <div class="section-head reveal">
+        <div>
+          <p class="eyebrow"><span class="eyebrow-num">04</span> Interaktiv model</p>
+          <h2 id="calcTitle">Raqamlar bilan<br><em>o‘ynang</em>.</h2>
+        </div>
+        <p class="section-lede">Katetlarni o‘zgartiring — gipotenuza qanday o‘zgarishini kuzating. Har bir holatda uch kvadratning yuzalari o‘zaro mos keladi.</p>
+      </div>
+
+      <div class="calc-grid">
+        <div class="calc-panel reveal">
+          <div class="calc-controls">
+            <label class="range-row range-row--large" for="calcA">
+              <span class="range-label range-label--a">a</span>
+              <input id="calcA" type="range" min="1" max="20" step="1" value="3" aria-label="a katet uzunligi">
+              <output id="calcAVal" for="calcA">3</output>
+            </label>
+            <label class="range-row range-row--large" for="calcB">
+              <span class="range-label range-label--b">b</span>
+              <input id="calcB" type="range" min="1" max="20" step="1" value="4" aria-label="b katet uzunligi">
+              <output id="calcBVal" for="calcB">4</output>
+            </label>
+            <div class="calc-presets" role="group" aria-label="Tayyor uchburchaklar">
+              <button class="preset" type="button" data-preset="3,4">3–4–5</button>
+              <button class="preset" type="button" data-preset="5,12">5–12–13</button>
+              <button class="preset" type="button" data-preset="8,15">8–15–17</button>
+              <button class="preset preset--random" type="button" id="calcRandom">Tasodifiy</button>
+            </div>
+          </div>
+
+          <div class="calc-result">
+            <div class="calc-main">
+              <span class="kicker">Gipotenuza</span>
+              <div class="calc-c-wrap"><span class="calc-c" id="calcC" aria-live="polite">5</span><span class="calc-unit">birlik</span></div>
+              <p class="calc-exact" id="calcExact">c² = 25 → c = 5</p>
+            </div>
+            <div class="calc-chips">
+              <div class="calc-chip calc-chip--a"><span>a²</span><strong id="calcA2">9</strong></div>
+              <div class="calc-chip calc-chip--b"><span>b²</span><strong id="calcB2">16</strong></div>
+              <div class="calc-chip calc-chip--c"><span>c²</span><strong id="calcC2">25</strong></div>
+            </div>
+          </div>
+
+          <div class="calc-formula" id="calcFormula">3² + 4² = 9 + 16 = 25</div>
+          <div class="calc-badge" id="calcBadge"><span class="badge-dot"></span> Pifagor uchligi · 3–4–5</div>
+        </div>
+
+        <div class="calc-visual reveal" data-delay="1">
+          <div class="calc-visual-head">
+            <span class="kicker">Geometrik ko‘rinish</span>
+            <span class="calc-legend"><i class="legend-dot legend-dot--a"></i>a² <i class="legend-dot legend-dot--b"></i>b² <i class="legend-dot legend-dot--c"></i>c²</span>
+          </div>
+          <div class="calc-svg-wrap">
+            <svg id="calcSvg" viewBox="-5 -5 12 12" role="img" aria-labelledby="calcSvgTitle calcSvgDesc"></svg>
+          </div>
+          <p class="calc-note">Uch kvadratning yuzalari: <b>a² + b² = c²</b>. Slayderlarni suring — shakl jonlanadi.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="amaliyot" aria-labelledby="appTitle">
+      <div class="section-head reveal">
+        <div>
+          <p class="eyebrow"><span class="eyebrow-num">05</span> Amaliyotda</p>
+          <h2 id="appTitle">Nega bu<br><em>muhim?</em></h2>
+        </div>
+        <p class="section-lede">Pifagor teoremasi faqat darslik sahifasida emas — qurilishda, ekran o‘lchamlarida va navigatsiyada har kuni ishlatiladi.</p>
+      </div>
+
+      <div class="app-grid">
+        <article class="app-card reveal">
+          <div class="app-icon app-icon--mint" aria-hidden="true">
+            <svg viewBox="0 0 32 32" fill="none"><path d="M6 26V7l19 19H6Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M6 26h19" stroke="currentColor" stroke-width="2" stroke-linecap="round" opacity=".45"/></svg>
+          </div>
+          <p class="kicker">Qurilish</p>
+          <h3>To‘g‘ri burchakni tekshirish</h3>
+          <p>Ustalar 3–4–5 qoidasidan foydalanadi: 3 va 4 birlikdan keyin 5 birlik chiqsa, burchak aniq 90° bo‘ladi.</p>
+          <span class="app-formula">3² + 4² = 5²</span>
+        </article>
+
+        <article class="app-card reveal" data-delay="1">
+          <div class="app-icon app-icon--gold" aria-hidden="true">
+            <svg viewBox="0 0 32 32" fill="none"><rect x="4" y="6" width="24" height="16" rx="2" stroke="currentColor" stroke-width="2"/><path d="M12 27h8M16 22v5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M9 11h14" stroke="currentColor" stroke-width="2" stroke-linecap="round" opacity=".45"/></svg>
+          </div>
+          <p class="kicker">Ekranlar</p>
+          <h3>Diagonalni hisoblash</h3>
+          <p>Televizor, monitor yoki telefon diagonali gipotenuza bo‘ylab o‘lchanadi. Uni tomonlar orqali aniq topish mumkin.</p>
+          <span class="app-formula">d² = w² + h²</span>
+        </article>
+
+        <article class="app-card reveal" data-delay="2">
+          <div class="app-icon app-icon--violet" aria-hidden="true">
+            <svg viewBox="0 0 32 32" fill="none"><circle cx="16" cy="16" r="10" stroke="currentColor" stroke-width="2"/><path d="m20 12-6 2-2 6 6-2 2-6Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>
+          </div>
+          <p class="kicker">Navigatsiya</p>
+          <h3>Eng qisqa masofa</h3>
+          <p>Xaritada ikki nuqta orasidagi masofa koordinatalar farqi orqali topiladi — bu ham Pifagor formulasi.</p>
+          <span class="app-formula">d = √(Δx² + Δy²)</span>
+        </article>
+      </div>
+    </section>
+
+    <section class="section" id="tarix" aria-labelledby="tarixTitle">
+      <div class="section-head reveal">
+        <div>
+          <p class="eyebrow"><span class="eyebrow-num">06</span> Tarix</p>
+          <h2 id="tarixTitle">2500 yillik<br><em>yo‘l</em>.</h2>
+        </div>
+        <p class="section-lede">Teorema Pifagordan ancha oldin ma’lum bo‘lgan. Turli xalqlar uni mustaqil ravishda kashf qilgan va o‘z usulida isbotlagan.</p>
+      </div>
+
+      <div class="timeline">
+        <article class="timeline-item reveal">
+          <div class="timeline-dot" aria-hidden="true"></div>
+          <div class="timeline-year">Mil. avv. ~1800</div>
+          <div class="timeline-body">
+            <h3>Plimpton 322</h3>
+            <p>Bobilliklar loy lavhada Pifagor uchliklarini qayd etishgan. Bu teorema g‘oyasining eng qadimgi izlaridan biri.</p>
+          </div>
+        </article>
+        <article class="timeline-item reveal">
+          <div class="timeline-dot" aria-hidden="true"></div>
+          <div class="timeline-year">Mil. avv. ~550</div>
+          <div class="timeline-body">
+            <h3>Pifagor maktabi</h3>
+            <p>Yunon matematigi Pifagor va uning izdoshlari teoremani tizimli o‘rganishgan. Nomi shundan qolgan.</p>
+          </div>
+        </article>
+        <article class="timeline-item reveal">
+          <div class="timeline-dot" aria-hidden="true"></div>
+          <div class="timeline-year">Mil. avv. ~300</div>
+          <div class="timeline-body">
+            <h3>Evklidning isboti</h3>
+            <p>“Elementlar” asarining I kitobida 47-propizitsiya sifatida mashhur geometrik isbot keltirilgan.</p>
+          </div>
+        </article>
+        <article class="timeline-item reveal">
+          <div class="timeline-dot" aria-hidden="true"></div>
+          <div class="timeline-year">Milodiy ~3-asr</div>
+          <div class="timeline-body">
+            <h3>Gougu usuli</h3>
+            <p>Xitoy matematiklari Chjao Shuan va Lyu Xuy kvadratlarni kesib, qayta joylashtirish orqali isbotlashgan.</p>
+          </div>
+        </article>
+        <article class="timeline-item reveal">
+          <div class="timeline-dot" aria-hidden="true"></div>
+          <div class="timeline-year">1876</div>
+          <div class="timeline-body">
+            <h3>Garfild isboti</h3>
+            <p>AQSh prezidenti Jeyms Garfild trapezoid yordamida teoremaning original isbotini taklif qilgan.</p>
+          </div>
+        </article>
+        <article class="timeline-item reveal">
+          <div class="timeline-dot" aria-hidden="true"></div>
+          <div class="timeline-year">2023</div>
+          <div class="timeline-body">
+            <h3>Yangi trigonometrik isbot</h3>
+            <p>Ne’Kiya Jekson va Kalcea Jonson sinuslar qonuniga asoslangan yangi isbotni e’lon qilishgan.</p>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section class="section" id="test" aria-labelledby="quizTitle">
+      <div class="section-head reveal">
+        <div>
+          <p class="eyebrow"><span class="eyebrow-num">07</span> Mini test</p>
+          <h2 id="quizTitle">Bilib<br><em>oldingizmi?</em></h2>
+        </div>
+        <p class="section-lede">Uchta qisqa savol. Javobni tanlang — tushuntirish darhol ko‘rinadi.</p>
+      </div>
+
+      <div class="quiz-card reveal" id="quiz">
+        <div class="quiz-top">
+          <p class="kicker">3 savol · 1 daqiqa</p>
+          <div class="quiz-score" aria-label="To‘plangan ball"><strong id="quizScore">0</strong><span>/ 3</span></div>
+        </div>
+
+        <div class="quiz-question" data-correct="1" data-explanation="6² + 8² = 36 + 64 = 100, √100 = 10.">
+          <p class="quiz-q"><span>01</span> Katetlari 6 va 8 bo‘lgan to‘g‘ri burchakli uchburchakning gipotenuzasi nechaga teng?</p>
+          <div class="quiz-options">
+            <button class="quiz-option" type="button"><span class="opt-key">A</span> 9</button>
+            <button class="quiz-option" type="button"><span class="opt-key">B</span> 10</button>
+            <button class="quiz-option" type="button"><span class="opt-key">C</span> 12</button>
+            <button class="quiz-option" type="button"><span class="opt-key">D</span> 14</button>
+          </div>
+          <p class="quiz-feedback" hidden></p>
+        </div>
+
+        <div class="quiz-question" data-correct="2" data-explanation="5² + 12² = 25 + 144 = 169, √169 = 13. Demak, 5–12–13 — Pifagor uchligi.">
+          <p class="quiz-q"><span>02</span> Qaysi qator Pifagor uchligi hisoblanadi?</p>
+          <div class="quiz-options">
+            <button class="quiz-option" type="button"><span class="opt-key">A</span> 4–5–6</button>
+            <button class="quiz-option" type="button"><span class="opt-key">B</span> 7–8–9</button>
+            <button class="quiz-option" type="button"><span class="opt-key">C</span> 5–12–13</button>
+            <button class="quiz-option" type="button"><span class="opt-key">D</span> 2–3–4</button>
+          </div>
+          <p class="quiz-feedback" hidden></p>
+        </div>
+
+        <div class="quiz-question" data-correct="0" data-explanation="Pifagor teoremasi faqat to‘g‘ri burchakli uchburchaklarda c² = a² + b² ko‘rinishida o‘rinli.">
+          <p class="quiz-q"><span>03</span> Pifagor teoremasi qaysi uchburchak uchun o‘rinli?</p>
+          <div class="quiz-options">
+            <button class="quiz-option" type="button"><span class="opt-key">A</span> To‘g‘ri burchakli</button>
+            <button class="quiz-option" type="button"><span class="opt-key">B</span> Teng tomonli</button>
+            <button class="quiz-option" type="button"><span class="opt-key">C</span> Ixtiyoriy</button>
+            <button class="quiz-option" type="button"><span class="opt-key">D</span> O‘tmas burchakli</button>
+          </div>
+          <p class="quiz-feedback" hidden></p>
+        </div>
+
+        <div class="quiz-bottom">
+          <p class="quiz-result" id="quizResult" aria-live="polite">Javoblarni tanlang.</p>
+          <button class="btn btn--ghost btn--small" id="quizReset" type="button">Qayta urinish</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="cta-wrap" aria-labelledby="ctaTitle">
+      <div class="cta reveal">
+        <div class="cta-glow" aria-hidden="true"></div>
+        <p class="eyebrow">Bir formulada butun dunyo</p>
+        <h2 id="ctaTitle">Endi <em>c²</em> ni<br>unutmaysiz.</h2>
+        <div class="cta-formula" aria-label="a kvadrat qo‘shimcha b kvadrat teng c kvadrat">
+          <span class="t-a">a²</span> <span class="formula-op">+</span> <span class="t-b">b²</span> <span class="formula-op">=</span> <span class="t-c">c²</span>
+        </div>
+        <p class="cta-text">Kvadratlarni yana bir marta qayta joylang, slayderlarni suring yoki testni yeching. Geometriya harakatda yaxshiroq tushuniladi.</p>
+        <div class="cta-actions">
+          <a class="btn btn--primary" href="#isbot">Isbotni yana ko‘rish</a>
+          <a class="btn btn--ghost" href="#kalkulyator">Hisoblashni boshlash</a>
+        </div>
+      </div>
+    </section>
+
+
+    <section class="section math-lab-section" id="aylana-lab" aria-labelledby="circleLabTitle">
+      <div class="section-head reveal">
+        <div><p class="eyebrow"><span class="eyebrow-num">08</span> Analitik geometriya laboratoriyasi</p>
+          <h2 id="circleLabTitle">Aylana <em>grafigi</em></h2></div>
+        <p class="section-lede">Tenglamani yozing yoki markaz va radiusni kiriting. Grafik, markaz, radius va tenglama bir vaqtda yangilanadi.</p>
+      </div>
+      <div class="mathlab-grid">
+        <div class="mathlab-panel">
+          <div class="mathlab-kicker">01 / TENGLAMA ORQALI CHIZISH</div>
+          <label class="mathlab-label" for="circleEquation">Aylana tenglamasi</label>
+          <div class="mathlab-equation-input"><input id="circleEquation" type="text" value="(x - 2)^2 + (y + 1)^2 = 25" spellcheck="false" aria-describedby="circleEqHint"><button class="mathlab-action" id="circlePlotBtn" type="button">Chizish ↗</button></div>
+          <p class="mathlab-hint" id="circleEqHint">Masalan: (x - 2)^2 + (y + 1)^2 = 25 yoki x^2 + y^2 = 16</p>
+          <div class="mathlab-divider"></div>
+          <div class="mathlab-kicker">02 / MARKAZ VA RADIUS ORQALI</div>
+          <div class="mathlab-fields">
+            <label>Markaz x₀<input id="circleH" type="number" step="any" value="2"></label>
+            <label>Markaz y₀<input id="circleK" type="number" step="any" value="-1"></label>
+            <label>Radius R<input id="circleR" type="number" step="any" min="0.001" value="5"></label>
+          </div>
+          <div class="mathlab-presets"><button type="button" data-circle="0,0,4">(0; 0), R=4</button><button type="button" data-circle="2,-1,5">(2; −1), R=5</button><button type="button" data-circle="-3,2,2">(−3; 2), R=2</button></div>
+          <div class="mathlab-readout"><span>Standart tenglama</span><strong id="circleStandard">(x − 2)² + (y + 1)² = 25</strong><span id="circleGeneral">Umumiy ko‘rinish: x² + y² − 4x + 2y − 20 = 0</span></div>
+          <p class="mathlab-status" id="circleStatus" role="status">Grafik tayyor.</p>
+        </div>
+        <div class="mathlab-graph-card">
+          <div class="mathlab-graph-top"><span>KOORDINATALAR TEKISLIGI</span><span class="mathlab-live-dot">● JONLI GRAFIK</span></div>
+          <svg id="circleGraph" viewBox="0 0 620 460" role="img" aria-label="Markazi va radiusi ko‘rsatilgan aylana grafigi"></svg>
+          <div class="mathlab-legend"><span><i class="legend-circle"></i> Aylana</span><span><i class="legend-center"></i> Markaz</span><span><i class="legend-radius"></i> Radius</span></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section math-lab-section" id="trig-lab" aria-labelledby="trigLabTitle">
+      <div class="section-head reveal">
+        <div><p class="eyebrow"><span class="eyebrow-num">09</span> Birlik aylana laboratoriyasi</p>
+          <h2 id="trigLabTitle">Sin, cos, tg, ctg <em>jonli</em></h2></div>
+        <p class="section-lede">Burchakni o‘zgartiring va birlik aylanada sinus, kosinus, tangens hamda kotangens qayerdan hosil bo‘lishini kuzating.</p>
+      </div>
+      <div class="trig-lab-card">
+        <div class="trig-controls">
+          <div class="trig-angle-head"><div><span class="mathlab-kicker">BURCHAKNI BOSHQARING</span><strong id="trigAngleBig">45°</strong></div><div class="trig-rad" id="trigRadians">π/4 rad</div></div>
+          <input id="trigAngle" class="trig-slider" type="range" min="-360" max="360" step="1" value="45" aria-label="Burchakni gradusda tanlash">
+          <div class="trig-range-labels"><span>−360°</span><span>0°</span><span>360°</span></div>
+          <div class="trig-presets"><button type="button" data-angle="0">0°</button><button type="button" data-angle="30">30°</button><button type="button" data-angle="45">45°</button><button type="button" data-angle="60">60°</button><button type="button" data-angle="90">90°</button><button type="button" data-angle="180">180°</button><button type="button" data-angle="270">270°</button></div>
+          <div class="trig-values">
+            <div class="trig-value trig-sin"><span>sin θ</span><strong id="trigSin">0.7071</strong><small>y koordinata</small></div>
+            <div class="trig-value trig-cos"><span>cos θ</span><strong id="trigCos">0.7071</strong><small>x koordinata</small></div>
+            <div class="trig-value trig-tan"><span>tg θ</span><strong id="trigTan">1</strong><small>sin θ / cos θ</small></div>
+            <div class="trig-value trig-cot"><span>ctg θ</span><strong id="trigCot">1</strong><small>cos θ / sin θ</small></div>
+          </div>
+          <p class="trig-note" id="trigNote">Nuqta: (cos θ; sin θ) = (0.7071; 0.7071)</p>
+        </div>
+        <div class="trig-visual-wrap">
+          <div class="mathlab-graph-top"><span>BIRLIK AYLANA VA TRIGONOMETRIK KESMALAR</span><span class="mathlab-live-dot">● θ HARAKATDA</span></div>
+          <svg id="trigCircle" viewBox="0 0 620 470" role="img" aria-label="Birlik aylana, burchak, sinus, kosinus, tangens va kotangens kesmalari"></svg>
+          <div class="mathlab-legend trig-legend"><span><i class="legend-sin"></i> sin θ</span><span><i class="legend-cos"></i> cos θ</span><span><i class="legend-tan"></i> tg θ</span><span><i class="legend-cot"></i> ctg θ</span></div>
+        </div>
+      </div>
+      <div class="trig-graphs-wrap">
+        <div class="trig-graphs-head"><div><p class="eyebrow">FUNKSIYALAR GRAFIGI</p><h3>Trigonometrik <em>grafiklar</em></h3></div><p>Gorizontal o‘q — burchak (gradus), vertikal o‘q — funksiya qiymati.</p></div>
+        <div class="trig-graphs-grid">
+          <div class="trig-mini-graph"><h4 class="trig-sin-text">y = sin x</h4><svg id="graphSin" viewBox="0 0 520 170" role="img" aria-label="Sinus funksiyasi grafigi"></svg></div>
+          <div class="trig-mini-graph"><h4 class="trig-cos-text">y = cos x</h4><svg id="graphCos" viewBox="0 0 520 170" role="img" aria-label="Kosinus funksiyasi grafigi"></svg></div>
+          <div class="trig-mini-graph"><h4 class="trig-tan-text">y = tg x</h4><svg id="graphTan" viewBox="0 0 520 170" role="img" aria-label="Tangens funksiyasi grafigi"></svg></div>
+          <div class="trig-mini-graph"><h4 class="trig-cot-text">y = ctg x</h4><svg id="graphCot" viewBox="0 0 520 170" role="img" aria-label="Kotangens funksiyasi grafigi"></svg></div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div class="footer-brand">
+        <a class="brand" href="#top" aria-label="PifagorLab — bosh sahifa">
+          <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 40 40" fill="none">
+              <path d="M8 32V9l23 23H8Z" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round"/>
+              <path d="M8 32h23" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" opacity=".5"/>
+              <circle cx="8" cy="32" r="2.4" fill="currentColor"/>
+            </svg>
+          </span>
+          <span class="brand-text">Pifagor<span>Lab</span></span>
+        </a>
+        <p>Geometriyani ko‘ring, his qiling va tushuning. Interaktiv o‘quv loyihasi.</p>
+      </div>
+
+      <nav class="footer-nav" aria-label="Sayt bo‘limlari">
+        <p class="footer-heading">Bo‘limlar</p>
+        <a href="#teorema">Teorema</a>
+        <a href="#isbot">Kvadratlar isboti</a>
+        <a href="#usullar">Geron va o‘xshashlik</a>
+        <a href="#kalkulyator">Kalkulyator</a>
+        <a href="#tarix">Tarix</a>
+      </nav>
+
+      <div class="footer-formula">
+        <p class="footer-heading">Asosiy formula</p>
+        <div class="footer-eq"><span class="t-a">a²</span> + <span class="t-b">b²</span> = <span class="t-c">c²</span></div>
+        <p>To‘g‘ri burchakli uchburchak uchun. c — gipotenuza, a va b — katetlar.</p>
+        <a class="footer-top" href="#top">Yuqoriga <span aria-hidden="true">↑</span></a>
+      </div>
+    </div>
+
+    <div class="footer-bottom">
+      <p>© <span id="year">2026</span> PifagorLab. O‘quv loyihasi.</p>
+      <p>Matematika ko‘rinadigan bo‘lganda tushunarli.</p>
+      <p class="made-by">made by Ahmadqulov Murodullo</p>
+    </div>
+
+
+    <style>
+      .site-footer .made-by{grid-column:1/-1;margin:10px 0 0;padding-top:14px;border-top:1px solid var(--line);text-align:center;color:var(--mint);font:700 .78rem var(--mono);letter-spacing:.08em}
+    </style>
+    <section class="section" id="super-lab" aria-labelledby="superLabTitle">
+      <div class="section-head reveal">
+        <div><p class="eyebrow"><span class="eyebrow-num">07</span> Kengaytirilgan laboratoriya</p>
+          <h2 id="superLabTitle">O‘zingiz <em>tajriba</em> qiling.</h2></div>
+        <p class="section-lede">Istalgan musbat butun katetlarni kiriting. Masalan, 1999 va 2500. Chizma avtomatik moslashadi, hisob-kitoblar esa darhol yangilanadi.</p>
+      </div>
+      <div class="superlab-grid">
+        <div class="superlab-panel">
+          <div class="superlab-top"><span class="pulse-dot"></span> HISOBLASH STANSIYASI <span class="superlab-live">JONLI</span></div>
+          <div class="superlab-fields">
+            <label><span class="range-label range-label--a">a katet</span><input id="megaA" type="number" min="1" max="1000000000" step="1" value="1999" inputmode="numeric"></label>
+            <label><span class="range-label range-label--b">b katet</span><input id="megaB" type="number" min="1" max="1000000000" step="1" value="2500" inputmode="numeric"></label>
+          </div>
+          <div class="superlab-presets"><button type="button" data-mega="3,4">3 · 4</button><button type="button" data-mega="5,12">5 · 12</button><button type="button" data-mega="1999,2500">1999 · 2500</button><button type="button" id="megaRandom">Tasodifiy</button></div>
+          <div class="superlab-results">
+            <div><small>a²</small><strong id="megaA2">3 996 001</strong></div>
+            <div><small>b²</small><strong id="megaB2">6 250 000</strong></div>
+            <div class="superlab-hyp"><small>GIPOTENUZA · c</small><strong id="megaC">3 201.0</strong></div>
+          </div>
+          <div class="superlab-equation" id="megaEquation">c² = 3 996 001 + 6 250 000 = 10 246 001</div>
+          <p class="superlab-hint" id="megaHint">Natija yuqori aniqlikda hisoblanadi. Chizma o‘lchamga mos ravishda masshtablanadi.</p>
+        </div>
+        <div class="superlab-visual">
+          <div class="superlab-top">GEOMETRIK MODEL <span class="superlab-live">REAL VAQT</span></div>
+          <svg id="megaSvg" viewBox="0 0 640 390" role="img" aria-label="Katetlari kiritilgan qiymatlarga mos to‘g‘ri burchakli uchburchak"></svg>
+          <div class="superlab-legend"><span><i class="mega-dot-a"></i> a katet</span><span><i class="mega-dot-b"></i> b katet</span><span><i class="mega-dot-c"></i> c gipotenuza</span></div>
+        </div>
+      </div>
+      <div class="proof-film">
+        <div class="proof-film-head"><div><p class="eyebrow">ANIMATSIYALI DARS</p><h3>Pifagor teoremasi — <em>qadam-baqadam isbot</em></h3></div><span class="film-tag">VIDEO USLUBIDA</span></div>
+        <div class="film-layout"><div class="film-screen"><svg id="filmSvg" viewBox="0 0 700 390" role="img" aria-label="Pifagor isbotining bosqichma-bosqich animatsion chizmasi"></svg></div>
+          <div class="film-info"><div class="film-count" id="filmCount">01 / 05</div><h4 id="filmTitle">To‘g‘ri burchakli uchburchak</h4><p id="filmText">Avval katetlari a va b, gipotenuzasi c bo‘lgan uchburchakni ko‘ramiz.</p><div class="film-progress"><span id="filmProgress"></span></div><div class="film-controls"><button type="button" id="filmPrev">← Orqaga</button><button type="button" id="filmPlay">▶ Avtomatik ko‘rsat</button><button type="button" id="filmNext">Keyingi →</button></div></div>
+        </div>
+      </div>
+    </section>
+    <style>
+      .superlab-grid{display:grid;grid-template-columns:minmax(280px,.85fr) minmax(0,1.15fr);gap:22px;margin-top:28px}.superlab-panel,.superlab-visual,.proof-film{border:1px solid var(--line-strong);border-radius:24px;background:linear-gradient(145deg,rgba(17,30,52,.94),rgba(9,17,31,.96));padding:24px;box-shadow:var(--shadow)}.superlab-top{display:flex;align-items:center;gap:10px;color:var(--muted);font:700 .7rem var(--mono);letter-spacing:.12em}.superlab-live,.film-tag{margin-left:auto;color:var(--mint);border:1px solid rgba(94,234,212,.28);border-radius:99px;padding:5px 9px;font-size:.62rem}.superlab-fields{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:25px 0 14px}.superlab-fields label{display:grid;gap:8px}.superlab-fields input{width:100%;min-width:0;background:#07111f;color:var(--text);border:1px solid var(--line-strong);border-radius:13px;padding:14px;font:700 1.15rem var(--mono)}.superlab-fields input:focus{outline:2px solid var(--mint)}.superlab-presets{display:flex;flex-wrap:wrap;gap:8px}.superlab-presets button,.film-controls button{border:1px solid var(--line-strong);background:rgba(255,255,255,.04);color:var(--text);padding:9px 12px;border-radius:10px;cursor:pointer}.superlab-presets button:hover,.film-controls button:hover{border-color:var(--mint);color:var(--mint)}.superlab-results{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:24px}.superlab-results>div{padding:13px;border-radius:14px;background:rgba(255,255,255,.035);min-width:0}.superlab-results small{display:block;color:var(--muted);font: .68rem var(--mono);margin-bottom:7px}.superlab-results strong{display:block;overflow-wrap:anywhere;font:700 1.03rem var(--mono)}.superlab-results .superlab-hyp{grid-column:1/-1;background:linear-gradient(100deg,rgba(94,234,212,.12),rgba(56,189,248,.08));border:1px solid rgba(94,234,212,.2)}.superlab-hyp strong{font-size:1.7rem;color:var(--mint)}.superlab-equation{margin-top:14px;padding:13px;border-radius:12px;background:rgba(0,0,0,.2);font: .86rem var(--mono);overflow-wrap:anywhere}.superlab-hint{font-size:.78rem;color:var(--muted);margin:12px 0 0}.superlab-visual svg,.film-screen svg{display:block;width:100%;height:auto;min-height:250px}.superlab-legend{display:flex;justify-content:center;gap:18px;flex-wrap:wrap;color:var(--muted);font-size:.75rem}.superlab-legend span{display:flex;align-items:center;gap:7px}.superlab-legend i{width:9px;height:9px;border-radius:50%}.mega-dot-a{background:#fb7185}.mega-dot-b{background:#5eead4}.mega-dot-c{background:#fbbf24}.proof-film{margin-top:24px;padding:clamp(18px,3vw,30px)}.proof-film-head{display:flex;align-items:center;gap:15px;justify-content:space-between;margin-bottom:20px}.proof-film-head h3{font-size:clamp(1.35rem,3vw,2rem);margin:0}.proof-film-head .eyebrow{margin-bottom:7px}.film-layout{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(230px,.6fr);gap:22px;align-items:center}.film-screen{border-radius:18px;background:radial-gradient(ellipse at center,#152945,#07101d 75%);border:1px solid var(--line);padding:10px;overflow:hidden}.film-info{padding:10px}.film-count{font:700 .8rem var(--mono);color:var(--mint);letter-spacing:.1em}.film-info h4{font-size:1.25rem;margin:13px 0 8px}.film-info p{color:var(--muted);min-height:80px}.film-progress{height:5px;background:rgba(255,255,255,.1);border-radius:9px;overflow:hidden;margin:18px 0}.film-progress span{display:block;height:100%;width:20%;background:linear-gradient(90deg,var(--mint),var(--sky));transition:width .35s}.film-controls{display:flex;gap:7px;flex-wrap:wrap}.film-controls button{font-size:.75rem}.film-controls #filmPlay{background:var(--mint);color:#04231c;border-color:var(--mint);font-weight:800}@media(max-width:850px){.superlab-grid,.film-layout{grid-template-columns:1fr}.film-info p{min-height:0}}@media(max-width:480px){.superlab-fields{grid-template-columns:1fr}.superlab-panel,.superlab-visual{padding:17px}.proof-film-head{align-items:flex-start;flex-direction:column}}
+    </style>
+    <script>
+    (function(){
+      const $=id=>document.getElementById(id), aIn=$('megaA'),bIn=$('megaB');
+      const fmt=n=>new Intl.NumberFormat('uz-UZ',{maximumFractionDigits:4}).format(n);
+      function update(){let a=Number(aIn.value),b=Number(bIn.value);if(!Number.isSafeInteger(a)||!Number.isSafeInteger(b)||a<1||b<1||a>1e9||b>1e9){$('megaHint').textContent='1 dan 1 000 000 000 gacha bo‘lgan musbat butun son kiriting.';return}let a2=a*a,b2=b*b,c2=a2+b2,c=Math.sqrt(c2);$('megaA2').textContent=fmt(a2);$('megaB2').textContent=fmt(b2);$('megaC').textContent=fmt(c);$('megaEquation').textContent='c² = '+fmt(a2)+' + '+fmt(b2)+' = '+fmt(c2);$('megaHint').textContent='c = √'+fmt(c2)+' = '+fmt(c)+' birlik. '+(Number.isInteger(c)?'Bu Pifagor uchligi!':'Gipotenuza irratsional yoki kasr qiymatga ega.');const w=440,h=265,x=90,y=325,scale=Math.min(w/a,h/b),rawAw=a*scale,rawBh=b*scale,minLeg=34;const aw=Math.max(minLeg,rawAw),bh=Math.max(minLeg,rawBh),smallSide=Math.min(rawAw,rawBh)<minLeg;const p1=[x,y],p2=[x+aw,y],p3=[x,y-bh],mark=Math.min(18,aw*.28,bh*.28);const labelA='a = '+fmt(a),labelB='b = '+fmt(b);$('megaSvg').innerHTML='<defs><linearGradient id="mgA" x1="0" x2="1"><stop stop-color="#fb7185" stop-opacity=".75"/><stop offset="1" stop-color="#fb7185" stop-opacity=".18"/></linearGradient><linearGradient id="mgB"><stop stop-color="#5eead4" stop-opacity=".7"/><stop offset="1" stop-color="#5eead4" stop-opacity=".15"/></linearGradient></defs><polygon points="'+p1+' '+p2+' '+p3+'" fill="#38bdf8" fill-opacity=".13" stroke="#fbbf24" stroke-width="3"/><path d="M '+(x+mark)+' '+y+' v -'+mark+' h -'+mark+'" fill="none" stroke="#fff" stroke-width="2"/><text x="'+(x+aw/2)+'" y="'+(y+27)+'" text-anchor="middle" fill="#fb7185" font-size="17" font-weight="700">'+labelA+'</text><text x="'+(x-18)+'" y="'+(y-bh/2)+'" text-anchor="middle" fill="#5eead4" font-size="17" font-weight="700" transform="rotate(-90 '+(x-18)+' '+(y-bh/2)+')">'+labelB+'</text><text x="'+(x+aw/2+18)+'" y="'+(y-bh/2-8)+'" text-anchor="middle" fill="#fbbf24" font-size="17" font-weight="700">c = '+fmt(c)+'</text><text x="320" y="50" fill="#9fb0c9" font-size="13">'+(smallSide?'Kichik katet ko‘rinishi uchun kattalashtirildi':'Chizma masshtablangan')+'</text>';}
+      [aIn,bIn].forEach(el=>el.addEventListener('input',update));document.querySelectorAll('[data-mega]').forEach(btn=>btn.addEventListener('click',()=>{let v=btn.dataset.mega.split(',');aIn.value=v[0];bIn.value=v[1];update()}));$('megaRandom').addEventListener('click',()=>{aIn.value=1+Math.floor(Math.random()*9999);bIn.value=1+Math.floor(Math.random()*9999);update()});update();
+      const steps=[['To‘g‘ri burchakli uchburchak','Avval katetlari a va b, gipotenuzasi c bo‘lgan uchburchakni ko‘ramiz.'],['Uch tomonga kvadrat chizamiz','Har bir tomon ustiga kvadrat quramiz. Ularning yuzalari a², b² va c².'],['Katta kvadrat hosil qilamiz','To‘rtta bir xil uchburchakni tomoni a+b bo‘lgan katta kvadrat ichiga joylaymiz.'],['Ikki xil joylashuvni solishtiramiz','Uchburchaklarni qayta joylashtirganda katta kvadrat va to‘rtta uchburchak o‘zgarmaydi.'],['Xulosa: Pifagor teoremasi','Qolgan bo‘sh yuzalar teng: c² = a² + b². Isbot yakunlandi!']];let step=0,timer=null;
+      function draw(){let title=steps[step][0],desc=steps[step][1];$('filmCount').textContent=String(step+1).padStart(2,'0')+' / 05';$('filmTitle').textContent=title;$('filmText').textContent=desc;$('filmProgress').style.width=((step+1)*20)+'%';let shapes='';if(step===0){shapes='<polygon points="180,315 180,95 520,315" fill="#38bdf8" fill-opacity=".16" stroke="#fbbf24" stroke-width="4"/><text x="350" y="345" fill="#fb7185" font-size="22">a</text><text x="145" y="210" fill="#5eead4" font-size="22">b</text><text x="370" y="190" fill="#fbbf24" font-size="22">c</text>'}else if(step===1){shapes='<rect x="180" y="95" width="220" height="220" fill="#5eead4" fill-opacity=".2" stroke="#5eead4" stroke-width="3"/><rect x="400" y="95" width="220" height="220" fill="#fb7185" fill-opacity=".2" stroke="#fb7185" stroke-width="3"/><polygon points="180,315 180,95 400,315" fill="#38bdf8" fill-opacity=".2" stroke="#fbbf24" stroke-width="4"/><text x="290" y="210" fill="#5eead4" font-size="28">b²</text><text x="500" y="210" fill="#fb7185" font-size="28">a²</text><text x="290" y="345" fill="#fbbf24" font-size="23">c²</text>'}else{let colors=['#5eead4','#fb7185','#a78bfa','#38bdf8'];for(let i=0;i<4;i++){let x=150+(i%2)*205,y=70+Math.floor(i/2)*145;shapes+='<polygon points="'+x+','+y+' '+(x+155)+','+y+' '+x+','+(y+115)+'" fill="'+colors[i]+'" fill-opacity=".22" stroke="'+colors[i]+'" stroke-width="3"/>'}shapes+='<rect x="150" y="70" width="410" height="290" fill="none" stroke="#fbbf24" stroke-width="3" stroke-dasharray="8 7"/><text x="355" y="220" text-anchor="middle" fill="#fbbf24" font-size="25" font-weight="700">'+(step===4?'c² = a² + b²':'a² + b² = c²')+'</text>'}$('filmSvg').innerHTML='<defs><radialGradient id="filmGlow"><stop stop-color="#1e4261"/><stop offset="1" stop-color="#07101d"/></radialGradient></defs><rect width="700" height="390" rx="18" fill="url(#filmGlow)"/>'+shapes+'<text x="350" y=" thirty" fill="white" text-anchor="middle" font-size="14">PIFAGOR LAB · ISBOT '+(step+1)+'</text>';$('filmPrev').disabled=step===0;$('filmNext').disabled=step===4}
+      function stop(){if(timer)clearInterval(timer);timer=null;$('filmPlay').textContent='▶ Avtomatik ko‘rsat'}function next(){step=Math.min(4,step+1);draw();if(step===4)stop()}function prev(){step=Math.max(0,step-1);draw()}$('filmNext').addEventListener('click',next);$('filmPrev').addEventListener('click',prev);$('filmPlay').addEventListener('click',()=>{if(timer){stop();return}if(step===4)step=0;draw();$('filmPlay').textContent='Ⅱ Pauza';timer=setInterval(next,2600)});draw();
+    })();
+    </script>
+
+  </footer>
+
+  <noscript>
+    <div class="noscript">Animatsiya va kalkulyator uchun JavaScript kerak. Matn va formulalar baribir o‘qiladi.</div>
+  </noscript>
+
+  <script>
+/* PifagorLab — interaktivlik va isbot animatsiyasi */
+(function () {
+  "use strict";
+
+  var $ = function (selector, root) {
+    return (root || document).querySelector(selector);
+  };
+  var $$ = function (selector, root) {
+    return Array.prototype.slice.call((root || document).querySelectorAll(selector));
+  };
+
+  var reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  function clamp(value, min, max) {
+    return Math.min(max, Math.max(min, value));
+  }
+
+  function easeInOut(t) {
+    return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+  }
+
+  function smoothstep(edge0, edge1, value) {
+    var x = clamp((value - edge0) / (edge1 - edge0), 0, 1);
+    return x * x * (3 - 2 * x);
+  }
+
+  function fmt(value, digits) {
+    var decimals = typeof digits === "number" ? digits : 2;
+    return String(Number(value.toFixed(decimals)));
+  }
+
+  function pointsToString(points) {
+    return points.map(function (point) {
+      return point[0] + "," + point[1];
+    }).join(" ");
+  }
+
+  /* Yil ------------------------------------------------------------------ */
+
+  var yearEl = $("#year");
+  if (yearEl) {
+    yearEl.textContent = String(new Date().getFullYear());
+  }
+
+  /* Sarlavha -------------------------------------------------------------- */
+
+  var header = $("#siteHeader");
+  var nav = $("#mainNav");
+  var menuToggle = $("#menuToggle");
+
+  function onScrollHeader() {
+    if (header) {
+      header.classList.toggle("is-scrolled", window.scrollY > 8);
+    }
+  }
+
+  window.addEventListener("scroll", onScrollHeader, { passive: true });
+  onScrollHeader();
+
+  /* Mobil menyu ----------------------------------------------------------- */
+
+  function closeMenu() {
+    if (!nav || !menuToggle) return;
+    nav.classList.remove("is-open");
+    menuToggle.setAttribute("aria-expanded", "false");
+    menuToggle.setAttribute("aria-label", "Menyuni ochish");
+  }
+
+  if (nav && menuToggle) {
+    menuToggle.addEventListener("click", function () {
+      var open = !nav.classList.contains("is-open");
+      nav.classList.toggle("is-open", open);
+      menuToggle.setAttribute("aria-expanded", String(open));
+      menuToggle.setAttribute("aria-label", open ? "Menyuni yopish" : "Menyuni ochish");
+    });
+
+    $$(".nav-link", nav).forEach(function (link) {
+      link.addEventListener("click", closeMenu);
+    });
+
+    document.addEventListener("click", function (event) {
+      if (!nav.contains(event.target) && !menuToggle.contains(event.target)) {
+        closeMenu();
+      }
+    });
+
+    document.addEventListener("keydown", function (event) {
+      if (event.key === "Escape") closeMenu();
+    });
+
+    window.addEventListener("resize", function () {
+      if (window.innerWidth > 880) closeMenu();
+    });
+  }
+
+  /* Faol bo‘lim ----------------------------------------------------------- */
+
+  var navLinks = $$(".nav-link");
+  var navSections = navLinks.map(function (link) {
+    var id = link.getAttribute("href");
+    return id && id.charAt(0) === "#" ? document.querySelector(id) : null;
+  }).filter(Boolean);
+
+  function updateSpy() {
+    if (!navSections.length) return;
+    var pos = window.scrollY + 150;
+    var current = null;
+
+    navSections.forEach(function (section) {
+      if (section.offsetTop <= pos) current = section.id;
+    });
+
+    navLinks.forEach(function (link) {
+      link.classList.toggle("is-active", link.getAttribute("href") === "#" + current);
+    });
+  }
+
+  window.addEventListener("scroll", updateSpy, { passive: true });
+  window.addEventListener("resize", updateSpy);
+  updateSpy();
+
+  /* Paydo bo‘lish --------------------------------------------------------- */
+
+  var revealEls = $$(".reveal");
+  if ("IntersectionObserver" in window && !reduceMotion) {
+    var revealObserver = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (entry.isIntersecting) {
+          entry.target.classList.add("is-visible");
+          revealObserver.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.1, rootMargin: "0px 0px -6% 0px" });
+
+    revealEls.forEach(function (el) {
+      revealObserver.observe(el);
+    });
+  } else {
+    revealEls.forEach(function (el) {
+      el.classList.add("is-visible");
+    });
+  }
+
+  /* Pifagor isboti -------------------------------------------------------- */
+
+  var proofSvg = $("#proofSvg");
+  var playButton = $("#proofPlay");
+  var resetButton = $("#proofReset");
+  var playLabel = playButton ? $(".play-label", playButton) : null;
+  var playIcon = playButton ? $(".icon-play", playButton) : null;
+  var pauseIcon = playButton ? $(".icon-pause", playButton) : null;
+  var proofCaption = $("#proofCaption");
+  var proofFormula = $("#proofFormula");
+  var proofCEl = $("#proofC");
+  var proofSliderA = $("#proofA");
+  var proofSliderB = $("#proofB");
+  var proofValA = $("#proofAVal");
+  var proofValB = $("#proofBVal");
+  var proofSteps = $$("#proofSteps .proof-step");
+  var proofStateButtons = $$("[data-proof-state]");
+  var proofSection = $("#isbot");
+
+  var proof = {
+    a: 3,
+    b: 4,
+    p: 0,
+    playing: false,
+    tween: null,
+    hold: 0,
+    raf: 0,
+    lastTime: 0,
+    geometry: null,
+    els: null,
+    visual: null,
+    pressed: null,
+    interacted: false,
+    autoStarted: false
+  };
+
+  var PROOF_MOVE_MS = 1650;
+  var PROOF_HOLD_A = 850;
+  var PROOF_HOLD_B = 1500;
+
+  function makeProofGeometry(a, b) {
+    var s = a + b;
+    var start = [
+      [[0, 0], [0, a], [b, 0]],
+      [[s, 0], [b, 0], [s, b]],
+      [[s, s], [s, b], [a, s]],
+      [[0, s], [a, s], [0, a]]
+    ];
+    var end = [
+      [[b, b], [b, s], [0, b]],
+      [[s, 0], [b, 0], [s, b]],
+      [[b, b], [s, b], [b, 0]],
+      [[0, s], [b, s], [0, b]]
+    ];
+
+    return {
+      a: a,
+      b: b,
+      s: s,
+      start: start,
+      end: end,
+      c: Math.sqrt(a * a + b * b),
+      cSquare: [[b, 0], [s, b], [a, s], [0, a]],
+      aSquare: [[b, b], [s, b], [s, s], [b, s]],
+      bSquare: [[0, 0], [b, 0], [b, b], [0, b]]
+    };
+  }
+
+  function buildProofSvg() {
+    if (!proofSvg) return;
+
+    var g = makeProofGeometry(proof.a, proof.b);
+    proof.geometry = g;
+
+    var s = g.s;
+    var pad = Math.max(0.62, s * 0.085);
+    var labelStroke = s * 0.011;
+    var cFont = Math.max(g.c * 0.155, s * 0.035);
+    var aFont = Math.max(g.a * 0.19, s * 0.026);
+    var bFont = Math.max(g.b * 0.19, s * 0.026);
+    var noteFont = s * 0.047;
+
+    proofSvg.setAttribute("viewBox", (-pad) + " " + (-pad) + " " + (s + pad * 2) + " " + (s + pad * 2));
+    proofSvg.innerHTML =
+      '<title id="proofSvgTitle">Pifagor teoremasining kvadratlarni qayta joylashtirish isboti</title>' +
+      '<desc id="proofSvgDesc">Tomonlari ' + proof.a + ' va ' + proof.b + ' bo‘lgan to‘rtta bir xil uchburchak katta kvadrat ichida A va B holatlar orasida harakatlanadi.</desc>' +
+      '<rect class="p-outer" x="0" y="0" width="' + s + '" height="' + s + '" rx="' + (s * 0.012) + '"/>' +
+      '<polygon id="proofSquareC" class="p-square p-square--c" points="' + pointsToString(g.cSquare) + '"/>' +
+      '<polygon id="proofSquareA" class="p-square p-square--a" points="' + pointsToString(g.aSquare) + '" opacity="0"/>' +
+      '<polygon id="proofSquareB" class="p-square p-square--b" points="' + pointsToString(g.bSquare) + '" opacity="0"/>' +
+      '<g id="proofTris">' +
+        [0, 1, 2, 3].map(function (i) {
+          return '<polygon class="p-tri p-tri--' + (i % 2 ? "b" : "a") + '" data-tri="' + i + '" points=""/>';
+        }).join("") +
+      '</g>' +
+      '<text id="proofLabelC" class="p-label" x="' + (s / 2) + '" y="' + (s / 2) + '" text-anchor="middle" dominant-baseline="central" fill="#fbbf24" style="font-size:' + cFont + 'px;stroke-width:' + labelStroke + 'px">c²</text>' +
+      '<text id="proofLabelA" class="p-label" x="' + ((g.b + s) / 2) + '" y="' + ((g.b + s) / 2) + '" text-anchor="middle" dominant-baseline="central" fill="#fb7185" opacity="0" style="font-size:' + aFont + 'px;stroke-width:' + labelStroke + 'px">a²</text>' +
+      '<text id="proofLabelB" class="p-label" x="' + (g.b / 2) + '" y="' + (g.b / 2) + '" text-anchor="middle" dominant-baseline="central" fill="#5eead4" opacity="0" style="font-size:' + bFont + 'px;stroke-width:' + labelStroke + 'px">b²</text>' +
+      '<text class="p-note" x="' + (s / 2) + '" y="' + (s + pad * 0.52) + '" text-anchor="middle" style="font-size:' + noteFont + 'px">a + b</text>';
+
+    proof.els = {
+      tris: $$(".p-tri", proofSvg),
+      squareC: $("#proofSquareC", proofSvg),
+      squareA: $("#proofSquareA", proofSvg),
+      squareB: $("#proofSquareB", proofSvg),
+      labelC: $("#proofLabelC", proofSvg),
+      labelA: $("#proofLabelA", proofSvg),
+      labelB: $("#proofLabelB", proofSvg)
+    };
+  }
+
+  function renderProof() {
+    if (!proofSvg || !proof.els || !proof.geometry) return;
+
+    var els = proof.els;
+    var g = proof.geometry;
+    var p = clamp(proof.p, 0, 1);
+
+    els.tris.forEach(function (el, index) {
+      var from = g.start[index];
+      var to = g.end[index];
+      var points = from.map(function (point, pointIndex) {
+        var target = to[pointIndex];
+        return [
+          point[0] + (target[0] - point[0]) * p,
+          point[1] + (target[1] - point[1]) * p
+        ];
+      });
+      el.setAttribute("points", pointsToString(points));
+    });
+
+    var cOpacity = 1 - smoothstep(0.16, 0.48, p);
+    var abOpacity = smoothstep(0.52, 0.84, p);
+
+    els.squareC.setAttribute("opacity", cOpacity.toFixed(3));
+    els.squareA.setAttribute("opacity", abOpacity.toFixed(3));
+    els.squareB.setAttribute("opacity", abOpacity.toFixed(3));
+    els.labelC.setAttribute("opacity", cOpacity.toFixed(3));
+    els.labelA.setAttribute("opacity", abOpacity.toFixed(3));
+    els.labelB.setAttribute("opacity", abOpacity.toFixed(3));
+
+    syncProofUi(false);
+  }
+
+  function updateProofMeta() {
+    var a = proof.a;
+    var b = proof.b;
+    var c2 = a * a + b * b;
+    var c = Math.sqrt(c2);
+
+    if (proofFormula) {
+      proofFormula.innerHTML =
+        '<span class="t-a">' + a + '<sup>2</sup></span> + ' +
+        '<span class="t-b">' + b + '<sup>2</sup></span> = ' +
+        '<span class="t-c">' + c2 + '</span>';
+    }
+
+    if (proofCEl) {
+      proofCEl.textContent = "c = " + (Number.isInteger(c) ? c : "√" + c2 + " ≈ " + fmt(c));
+    }
+
+    if (proofValA) proofValA.textContent = String(a);
+    if (proofValB) proofValB.textContent = String(b);
+    if (proofSliderA) proofSliderA.value = String(a);
+    if (proofSliderB) proofSliderB.value = String(b);
+
+    markProofPreset();
+  }
+
+  function markProofPreset() {
+    var match = null;
+    var current = proof.a + "," + proof.b;
+    $$("[data-preset]", proofSection || document).forEach(function (button) {
+      var active = button.dataset.preset === current;
+      button.classList.toggle("is-active", active);
+      if (active) match = button;
+    });
+    return match;
+  }
+
+  function setProofPlaying(next) {
+    if (!playButton) return;
+    proof.playing = next;
+
+    if (next) {
+      if (!proof.tween && proof.hold <= 0) proof.hold = reduceMotion ? 0 : 420;
+      kickProof();
+    }
+
+    playButton.setAttribute("aria-pressed", String(next));
+    playButton.setAttribute("aria-label", next ? "Animatsiyani to‘xtatish" : "Animatsiyani o‘ynatish");
+    if (playLabel) playLabel.textContent = next ? "To‘xtatish" : "O‘ynatish";
+    if (playIcon) {
+      if (next) {
+        playIcon.setAttribute("hidden", "");
+      } else {
+        playIcon.removeAttribute("hidden");
+      }
+    }
+    if (pauseIcon) {
+      if (next) {
+        pauseIcon.removeAttribute("hidden");
+      } else {
+        pauseIcon.setAttribute("hidden", "");
+      }
+    }
+  }
+
+  function startProofTween(to, duration, manual) {
+    var distance = Math.abs(to - proof.p);
+    if (distance < 0.001) {
+      proof.p = to;
+      proof.tween = null;
+      renderProof();
+      syncProofUi(true);
+      return;
+    }
+
+    var full = duration || PROOF_MOVE_MS;
+    proof.tween = {
+      from: proof.p,
+      to: to,
+      t: 0,
+      manual: Boolean(manual),
+      duration: Math.max(220, full * (0.32 + 0.68 * distance))
+    };
+  }
+
+  function proofTick(time) {
+    var dt = proof.lastTime ? Math.min(time - proof.lastTime, 50) : 16;
+    proof.lastTime = time;
+    var active = false;
+
+    if (proof.tween && (proof.playing || proof.tween.manual)) {
+      active = true;
+      var tween = proof.tween;
+      tween.t = Math.min(1, tween.t + dt / tween.duration);
+      proof.p = tween.from + (tween.to - tween.from) * easeInOut(tween.t);
+      renderProof();
+
+      if (tween.t >= 1) {
+        proof.p = tween.to;
+        proof.tween = null;
+        proof.hold = proof.p > 0.5 ? PROOF_HOLD_B : PROOF_HOLD_A;
+        syncProofUi(true);
+      }
+    } else if (proof.playing) {
+      active = true;
+      if (proof.hold > 0) {
+        proof.hold -= dt;
+      } else {
+        startProofTween(proof.p > 0.5 ? 0 : 1);
+      }
+    }
+
+    if (active) {
+      proof.raf = window.requestAnimationFrame(proofTick);
+    } else {
+      proof.raf = 0;
+      proof.lastTime = 0;
+    }
+  }
+
+  function kickProof() {
+    if (!proof.raf) {
+      proof.lastTime = 0;
+      proof.raf = window.requestAnimationFrame(proofTick);
+    }
+  }
+
+  function syncProofUi(force) {
+    var p = proof.p;
+    var visual = p <= 0.02 ? "a" : p >= 0.98 ? "b" : "mid";
+    var pressed = p < 0.5 ? "a" : "b";
+
+    if (pressed !== proof.pressed) {
+      proof.pressed = pressed;
+      proofStateButtons.forEach(function (button) {
+        var active = button.dataset.proofState === pressed;
+        button.classList.toggle("is-active", active);
+        button.setAttribute("aria-pressed", String(active));
+      });
+    }
+
+    if (!force && visual === proof.visual) return;
+    proof.visual = visual;
+
+    if (proofCaption) {
+      var kicker = $(".caption-kicker", proofCaption);
+      var text = $(".caption-text", proofCaption);
+      if (kicker && text) {
+        if (visual === "a") {
+          kicker.textContent = "A holat";
+          text.textContent = "Markazdagi bo‘sh kvadrat — c².";
+        } else if (visual === "b") {
+          kicker.textContent = "B holat";
+          text.textContent = "Bo‘sh joy ikkita kvadratga bo‘lindi: a² + b².";
+        } else {
+          kicker.textContent = "Harakat";
+          text.textContent = "To‘rtta uchburchak yangi joylashuvga o‘tmoqda…";
+        }
+      }
+    }
+
+    proofSteps.forEach(function (step) {
+      var number = Number(step.dataset.step);
+      step.classList.remove("is-active", "is-current");
+
+      if (visual === "a") {
+        if (number <= 3) step.classList.add("is-active");
+        if (number === 3) step.classList.add("is-current");
+      } else if (visual === "b") {
+        if (number !== 3) step.classList.add("is-active");
+        if (number === 5) step.classList.add("is-current");
+      } else if (number <= 2) {
+        step.classList.add("is-active");
+      }
+    });
+  }
+
+  function goToProofState(target) {
+    if (!proofSvg) return;
+    proof.interacted = true;
+    setProofPlaying(false);
+    proof.hold = 0;
+    proofStateButtons.forEach(function (button) {
+      var active = button.dataset.proofState === target;
+      button.classList.toggle("is-active", active);
+      button.setAttribute("aria-pressed", String(active));
+    });
+    proof.pressed = target;
+    startProofTween(target === "b" ? 1 : 0, 700, true);
+    kickProof();
+  }
+
+  function setProofValues(a, b) {
+    proof.a = clamp(Math.round(a), 1, 20);
+    proof.b = clamp(Math.round(b), 1, 20);
+    if (proofSliderA) proofSliderA.value = String(proof.a);
+    if (proofSliderB) proofSliderB.value = String(proof.b);
+    buildProofSvg();
+    renderProof();
+    updateProofMeta();
+  }
+
+  if (proofSvg) {
+    buildProofSvg();
+    renderProof();
+    updateProofMeta();
+    syncProofUi(true);
+
+    if (playButton) {
+      playButton.addEventListener("click", function () {
+        proof.interacted = true;
+        setProofPlaying(!proof.playing);
+      });
+    }
+
+    if (resetButton) {
+      resetButton.addEventListener("click", function () {
+        proof.interacted = true;
+        proof.playing = false;
+        proof.tween = null;
+        proof.hold = 0;
+        proof.p = 0;
+        renderProof();
+        syncProofUi(true);
+        setProofPlaying(!reduceMotion);
+      });
+    }
+
+    proofStateButtons.forEach(function (button) {
+      button.addEventListener("click", function () {
+        goToProofState(button.dataset.proofState === "b" ? "b" : "a");
+      });
+    });
+
+    if (proofSliderA) {
+      proofSliderA.addEventListener("input", function () {
+        proof.interacted = true;
+        setProofPlaying(false);
+        proof.a = clamp(Number(proofSliderA.value), 1, 20);
+        if (proofValA) proofValA.textContent = String(proof.a);
+        buildProofSvg();
+        renderProof();
+        updateProofMeta();
+      });
+    }
+
+    if (proofSliderB) {
+      proofSliderB.addEventListener("input", function () {
+        proof.interacted = true;
+        setProofPlaying(false);
+        proof.b = clamp(Number(proofSliderB.value), 1, 20);
+        if (proofValB) proofValB.textContent = String(proof.b);
+        buildProofSvg();
+        renderProof();
+        updateProofMeta();
+      });
+    }
+
+    $$("[data-preset]", proofSection || document).forEach(function (button) {
+      button.addEventListener("click", function () {
+        var values = (button.dataset.preset || "").split(",");
+        if (values.length !== 2) return;
+        proof.interacted = true;
+        setProofPlaying(false);
+        setProofValues(Number(values[0]), Number(values[1]));
+        proof.hold = 0;
+      });
+    });
+
+    if ("IntersectionObserver" in window && proofSection) {
+      var proofObserver = new IntersectionObserver(function (entries) {
+        entries.forEach(function (entry) {
+          if (entry.isIntersecting && !proof.autoStarted && !proof.interacted) {
+            proof.autoStarted = true;
+            if (!reduceMotion) setProofPlaying(true);
+            proofObserver.disconnect();
+          }
+        });
+      }, { threshold: 0.28 });
+
+      proofObserver.observe(proofSection);
+    }
+  }
+
+  /* Kalkulyator ----------------------------------------------------------- */
+
+  var calcA = $("#calcA");
+  var calcB = $("#calcB");
+  var calcValA = $("#calcAVal");
+  var calcValB = $("#calcBVal");
+  var calcC = $("#calcC");
+  var calcExact = $("#calcExact");
+  var calcA2 = $("#calcA2");
+  var calcB2 = $("#calcB2");
+  var calcC2 = $("#calcC2");
+  var calcFormula = $("#calcFormula");
+  var calcBadge = $("#calcBadge");
+  var calcSvg = $("#calcSvg");
+  var calcSection = $("#kalkulyator");
+  var calcRandom = $("#calcRandom");
+
+  function markCalcPreset() {
+    var a = calcA ? Number(calcA.value) : 3;
+    var b = calcB ? Number(calcB.value) : 4;
+    var current = a + "," + b;
+    $$("[data-preset]", calcSection || document).forEach(function (button) {
+      button.classList.toggle("is-active", button.dataset.preset === current);
+    });
+  }
+
+  function drawCalcSvg(a, b) {
+    if (!calcSvg) return;
+
+    var c = Math.sqrt(a * a + b * b);
+    var minX = -a;
+    var maxX = a + b;
+    var minY = -(a + b);
+    var maxY = b;
+    var width = maxX - minX;
+    var height = maxY - minY;
+    var pad = Math.max(a, b) * 0.2 + 0.25;
+    var stroke = Math.max(width, height) / 170;
+    var normal = [a, -b];
+
+    var aSquare = [[-a, 0], [0, 0], [0, -a], [-a, -a]];
+    var bSquare = [[0, 0], [b, 0], [b, b], [0, b]];
+    var cSquare = [
+      [b, 0],
+      [0, -a],
+      [normal[0], -a + normal[1]],
+      [b + normal[0], normal[1]]
+    ];
+    var marker = Math.min(a, b) * 0.16;
+
+    var aFont = Math.max(a * 0.19, 0.35);
+    var bFont = Math.max(b * 0.19, 0.35);
+    var cFont = Math.max(c * 0.15, 0.35);
+
+    calcSvg.setAttribute("viewBox", (minX - pad) + " " + (minY - pad) + " " + (width + pad * 2) + " " + (height + pad * 2));
+    calcSvg.innerHTML =
+      '<title id="calcSvgTitle">Katetlari ' + a + ' va ' + b + ' bo‘lgan uchburchak va kvadratlar</title>' +
+      '<desc id="calcSvgDesc">To‘g‘ri burchakli uchburchakning katetlari ustida a² va b² kvadratlari, gipotenuzasi ustida c² kvadrati chizilgan.</desc>' +
+      '<polygon points="' + pointsToString(bSquare) + '" fill="rgba(94,234,212,.12)" stroke="#5eead4" stroke-width="' + stroke + '" stroke-linejoin="round"/>' +
+      '<polygon points="' + pointsToString(aSquare) + '" fill="rgba(251,113,133,.12)" stroke="#fb7185" stroke-width="' + stroke + '" stroke-linejoin="round"/>' +
+      '<polygon points="' + pointsToString(cSquare) + '" fill="rgba(251,191,36,.13)" stroke="#fbbf24" stroke-width="' + stroke + '" stroke-linejoin="round"/>' +
+      '<polygon points="0,0 ' + b + ',0 0,' + (-a) + '" fill="rgba(233,238,249,.045)" stroke="rgba(233,238,249,.72)" stroke-width="' + stroke + '"/>' +
+      '<path d="M ' + marker + ' 0 V ' + (-marker) + ' H 0" fill="none" stroke="rgba(233,238,249,.55)" stroke-width="' + (stroke * 0.8) + '"/>' +
+      '<text x="' + (b / 2) + '" y="' + (b / 2) + '" text-anchor="middle" dominant-baseline="central" fill="#5eead4" font-family="STIX Two Text, Georgia, serif" font-style="italic" font-size="' + bFont + '">b²</text>' +
+      '<text x="' + (-a / 2) + '" y="' + (-a / 2) + '" text-anchor="middle" dominant-baseline="central" fill="#fb7185" font-family="STIX Two Text, Georgia, serif" font-style="italic" font-size="' + aFont + '">a²</text>' +
+      '<text x="' + ((a + b) / 2) + '" y="' + (-(a + b) / 2) + '" text-anchor="middle" dominant-baseline="central" fill="#fbbf24" font-family="STIX Two Text, Georgia, serif" font-style="italic" font-size="' + cFont + '">c²</text>';
+  }
+
+  function updateCalc() {
+    if (!calcA || !calcB) return;
+
+    var a = clamp(Math.round(Number(calcA.value)), 1, 20);
+    var b = clamp(Math.round(Number(calcB.value)), 1, 20);
+    var a2 = a * a;
+    var b2 = b * b;
+    var c2 = a2 + b2;
+    var c = Math.sqrt(c2);
+    var isTriple = Number.isInteger(c);
+
+    if (calcValA) calcValA.textContent = String(a);
+    if (calcValB) calcValB.textContent = String(b);
+    if (calcC) calcC.textContent = isTriple ? String(c) : fmt(c);
+    if (calcA2) calcA2.textContent = String(a2);
+    if (calcB2) calcB2.textContent = String(b2);
+    if (calcC2) calcC2.textContent = String(c2);
+
+    if (calcExact) {
+      calcExact.textContent = "c² = " + c2 + " → c = " + (isTriple ? c : "√" + c2 + " ≈ " + fmt(c));
+    }
+
+    if (calcFormula) {
+      calcFormula.textContent = a + "² + " + b + "² = " + a2 + " + " + b2 + " = " + c2;
+    }
+
+    if (calcBadge) {
+      calcBadge.classList.toggle("is-triple", isTriple);
+      calcBadge.classList.toggle("is-irrational", !isTriple);
+      calcBadge.innerHTML = '<span class="badge-dot"></span> ' + (isTriple
+        ? "Pifagor uchligi · " + a + "–" + b + "–" + c
+        : "Irratsional gipotenuza · c ≈ " + fmt(c));
+    }
+
+    drawCalcSvg(a, b);
+    markCalcPreset();
+  }
+
+  if (calcA && calcB && calcSvg) {
+    [calcA, calcB].forEach(function (input) {
+      input.addEventListener("input", updateCalc);
+    });
+
+    $$("[data-preset]", calcSection || document).forEach(function (button) {
+      button.addEventListener("click", function () {
+        var values = (button.dataset.preset || "").split(",");
+        if (values.length !== 2) return;
+        calcA.value = String(clamp(Number(values[0]), 1, 20));
+        calcB.value = String(clamp(Number(values[1]), 1, 20));
+        updateCalc();
+      });
+    });
+
+    if (calcRandom) {
+      calcRandom.addEventListener("click", function () {
+        var a = Math.floor(Math.random() * 18) + 2;
+        var b = Math.floor(Math.random() * 18) + 2;
+        if (a === b) b = a === 20 ? 19 : b + 1;
+        calcA.value = String(a);
+        calcB.value = String(b);
+        updateCalc();
+      });
+    }
+
+    updateCalc();
+  }
+
+  /* Mini test ------------------------------------------------------------- */
+
+  var quiz = $("#quiz");
+  var quizScore = $("#quizScore");
+  var quizResult = $("#quizResult");
+  var quizReset = $("#quizReset");
+
+  if (quiz) {
+    var questions = $$(".quiz-question", quiz);
+    var score = 0;
+    var answered = 0;
+    var total = questions.length;
+
+    var updateQuiz = function () {
+      if (quizScore) quizScore.textContent = String(score);
+      if (!quizResult) return;
+
+      if (answered < total) {
+        quizResult.textContent = "Javoblarni tanlang.";
+        return;
+      }
+
+      var message;
+      if (score === total) {
+        message = "Ajoyib natija! Siz teoremani mukammal bilasiz.";
+      } else if (score === total - 1) {
+        message = "Yaxshi! Yana bir marta isbotni ko‘rib chiqing.";
+      } else if (score > 0) {
+        message = "Boshlanish yaxshi — isbot bo‘limi yordam beradi.";
+      } else {
+        message = "Hechqisi yo‘q. Isbotni ko‘ring va qayta urinib ko‘ring.";
+      }
+
+      quizResult.innerHTML = "<strong>" + score + " / " + total + "</strong> — " + message;
+    };
+
+    questions.forEach(function (question) {
+      var correct = Number(question.dataset.correct);
+      var explanation = question.dataset.explanation || "";
+      var options = $$(".quiz-option", question);
+      var feedback = $(".quiz-feedback", question);
+
+      options.forEach(function (option, optionIndex) {
+        option.addEventListener("click", function () {
+          if (question.classList.contains("is-answered")) return;
+          question.classList.add("is-answered");
+          answered += 1;
+
+          options.forEach(function (item, index) {
+            item.disabled = true;
+            if (index === correct) item.classList.add("is-correct");
+          });
+
+          if (optionIndex === correct) {
+            score += 1;
+            if (feedback) {
+              feedback.classList.remove("is-wrong");
+              feedback.textContent = "To‘g‘ri! " + explanation;
+              feedback.hidden = false;
+            }
+          } else {
+            option.classList.add("is-wrong");
+            if (feedback) {
+              feedback.classList.add("is-wrong");
+              feedback.textContent = "Noto‘g‘ri. To‘g‘ri javob — " + String.fromCharCode(65 + correct) + ". " + explanation;
+              feedback.hidden = false;
+            }
+          }
+
+          updateQuiz();
+        });
+      });
+    });
+
+    if (quizReset) {
+      quizReset.addEventListener("click", function () {
+        questions.forEach(function (question) {
+          question.classList.remove("is-answered");
+          $$(".quiz-option", question).forEach(function (option) {
+            option.disabled = false;
+            option.classList.remove("is-correct", "is-wrong");
+          });
+          var feedback = $(".quiz-feedback", question);
+          if (feedback) {
+            feedback.hidden = true;
+            feedback.textContent = "";
+            feedback.classList.remove("is-wrong");
+          }
+        });
+
+        score = 0;
+        answered = 0;
+        updateQuiz();
+      });
+    }
+
+    updateQuiz();
+  }
+}());
+
+  </script>
+
+<script>
+(function(){
+  'use strict';
+  const byId=id=>document.getElementById(id);
+  const fmt=n=>{if(!Number.isFinite(n))return 'aniqlanmagan';if(Math.abs(n)<1e-10)n=0;return Number(n.toFixed(4)).toString()};
+  const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const circleSvg=byId('circleGraph');
+  if(circleSvg){
+    let state={h:2,k:-1,r:5};
+    function prettyTerm(v,variable){if(Math.abs(v)<1e-10)return variable;return '('+variable+(v<0?' + ':' − ')+fmt(Math.abs(v))+')'}
+    function renderCircle(){
+      const {h,k,r}=state, W=620,H=460,pad=48,range=Math.max(7,Math.abs(h)+r+2,Math.abs(k)+r+2),unit=Math.min((W-2*pad)/(2*range),(H-2*pad)/(2*range)),cx=W/2-h*unit,cy=H/2+k*unit,rr=r*unit;
+      let g='';for(let i=-Math.ceil(range);i<=Math.ceil(range);i++){let x=W/2+i*unit,y=H/2-i*unit;g+=`<line x1="${x}" y1="${pad}" x2="${x}" y2="${H-pad}" stroke="${i===0?'#9fb0c9':'#31425a'}" stroke-width="${i===0?2:1}" opacity="${i===0?'.9':'.48'}"/><line x1="${pad}" y1="${y}" x2="${W-pad}" y2="${y}" stroke="${i===0?'#9fb0c9':'#31425a'}" stroke-width="${i===0?2:1}" opacity="${i===0?'.9':'.48'}"/>`;if(i!==0){g+=`<text x="${x}" y="${H/2+17}" fill="#8ea1bd" font-size="10" text-anchor="middle">${i}</text><text x="${W/2-10}" y="${y+4}" fill="#8ea1bd" font-size="10" text-anchor="end">${i}</text>`}}
+      const standard=`${prettyTerm(h,'x')}² + ${prettyTerm(k,'y')}² = ${fmt(r*r)}`;
+      const general=`x² + y² ${h===0?'':(h>0?' − ':' + ')+fmt(Math.abs(2*h))+'x'} ${k===0?'':(k>0?' − ':' + ')+fmt(Math.abs(2*k))+'y'} ${fmt(h*h+k*k-r*r)>=0?' + ':' − '}${fmt(Math.abs(h*h+k*k-r*r))} = 0`;
+      circleSvg.innerHTML=`<defs><filter id="circGlow"><feGaussianBlur stdDeviation="5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs><rect width="620" height="460" rx="15" fill="#081321"/>${g}<circle cx="${cx}" cy="${cy}" r="${rr}" fill="#5eead4" fill-opacity=".08" stroke="#5eead4" stroke-width="3" filter="url(#circGlow)"/><line x1="${cx}" y1="${cy}" x2="${cx+rr}" y2="${cy}" stroke="#fbbf24" stroke-width="3" stroke-dasharray="7 5"/><circle cx="${cx}" cy="${cy}" r="5" fill="#fb7185"/><circle cx="${cx+rr}" cy="${cy}" r="4" fill="#fbbf24"/><text x="${cx+9}" y="${cy-12}" fill="#fb7185" font-size="13">M(${fmt(h)}; ${fmt(k)})</text><text x="${cx+rr/2}" y="${cy-11}" fill="#fbbf24" font-size="13" text-anchor="middle">R = ${fmt(r)}</text><text x="${W-50}" y="${H/2-10}" fill="#c5d2e5" font-size="13">x</text><text x="${W/2+10}" y="22" fill="#c5d2e5" font-size="13">y</text><text x="18" y="28" fill="#5eead4" font-size="13">AYLANA: ${esc(standard)}</text>`;
+      byId('circleStandard').textContent=standard;byId('circleGeneral').textContent='Umumiy ko‘rinish: '+general;
+      byId('circleH').value=h;byId('circleK').value=k;byId('circleR').value=r;
+    }
+    function setCircle(h,k,r){if(![h,k,r].every(Number.isFinite)||r<=0||Math.abs(h)>1000||Math.abs(k)>1000||r>1000){byId('circleStatus').textContent='Markaz koordinatalari ±1000 oralig‘ida, radius esa 0 dan katta va 1000 dan kichik bo‘lsin.';return}state={h,k,r};renderCircle();byId('circleEquation').value=`${prettyTerm(h,'x')}^2 + ${prettyTerm(k,'y')}^2 = ${fmt(r*r)}`;byId('circleStatus').textContent='Grafik muvaffaqiyatli chizildi.'}
+    function equationParse(){const raw=byId('circleEquation').value.trim().replace(/−/g,'-').replace(/²/g,'^2').replace(/\s+/g,'');let m=raw.match(/^\(x([+-]\d+(?:\.\d+)?)\)\^2\+\(y([+-]\d+(?:\.\d+)?)\)\^2=(\d+(?:\.\d+)?)$/i);if(m){let hx=Number(m[1]),ky=Number(m[2]),rr2=Number(m[3]);return [-hx,-ky,Math.sqrt(rr2)]}m=raw.match(/^x\^2\+y\^2=(\d+(?:\.\d+)?)$/i);if(m)return [0,0,Math.sqrt(Number(m[1]))];m=raw.match(/^\(x\)\^2\+\(y\)\^2=(\d+(?:\.\d+)?)$/i);if(m)return [0,0,Math.sqrt(Number(m[1]))];return null}
+    byId('circlePlotBtn').addEventListener('click',()=>{const v=equationParse();if(!v){byId('circleStatus').textContent='Tenglama formati tanilmadi. Misol: (x - 2)^2 + (y + 1)^2 = 25';return}setCircle(...v)});
+    [ ['circleH','h'],['circleK','k'],['circleR','r'] ].forEach(([id,key])=>byId(id).addEventListener('input',()=>{const v={...state,[key]:Number(byId(id).value)};if([v.h,v.k,v.r].every(Number.isFinite)&&v.r>0){state=v;renderCircle();byId('circleEquation').value=`${prettyTerm(v.h,'x')}^2 + ${prettyTerm(v.k,'y')}^2 = ${fmt(v.r*v.r)}`;byId('circleStatus').textContent='Markaz va radius bo‘yicha grafik yangilandi.'}}));
+    document.querySelectorAll('[data-circle]').forEach(b=>b.addEventListener('click',()=>setCircle(...b.dataset.circle.split(',').map(Number))));renderCircle();
+  }
+  const trigSvg=byId('trigCircle');
+  if(trigSvg){
+    const slider=byId('trigAngle');
+    function drawTrig(){const deg=Number(slider.value),rad=deg*Math.PI/180,s=Math.sin(rad),c=Math.cos(rad),eps=1e-9,t=Math.abs(c)<eps?null:s/c,ct=Math.abs(s)<eps?null:c/s;const clean=v=>Math.abs(v)<1e-10?0:v;byId('trigAngleBig').textContent=deg+'°';byId('trigRadians').textContent=(deg/180===Math.round(deg/180)?(deg/180===0?'0':(deg/180===1?'π':deg/180+'π')):fmt(rad))+' rad';byId('trigSin').textContent=fmt(clean(s));byId('trigCos').textContent=fmt(clean(c));byId('trigTan').textContent=t===null?'aniqlanmagan':fmt(clean(t));byId('trigCot').textContent=ct===null?'aniqlanmagan':fmt(clean(ct));byId('trigNote').textContent=`Nuqta: (cos θ; sin θ) = (${fmt(clean(c))}; ${fmt(clean(s))}). ${t===null?'tg aniqlanmagan (cos θ = 0).':''} ${ct===null?'ctg aniqlanmagan (sin θ = 0).':''}`;
+      const cx=310,cy=235,R=145,px=cx+R*c,py=cy-R*s,tx=cx+R,ty=cy-R*t,cyx= cx+R*ct,cyy=cy-R;
+      const point=(x,y)=>`${x.toFixed(2)},${y.toFixed(2)}`;let tanLine=t===null?'':`<line x1="${tx}" y1="${cy}" x2="${tx}" y2="${ty}" stroke="#fb7185" stroke-width="4" stroke-linecap="round"/><text x="${tx+9}" y="${(cy+ty)/2}" fill="#fb7185" font-size="14">tg θ</text>`;let cotLine=ct===null?'':`<line x1="${cx}" y1="${cyy}" x2="${cyx}" y2="${cyy}" stroke="#a78bfa" stroke-width="4" stroke-linecap="round"/><text x="${(cx+cyx)/2}" y="${cyy-10}" fill="#a78bfa" font-size="14">ctg θ</text>`;
+      trigSvg.innerHTML=`<rect width="620" height="470" rx="16" fill="#081321"/><line x1="45" y1="${cy}" x2="575" y2="${cy}" stroke="#8294ae" stroke-width="1.6"/><line x1="${cx}" y1="35" x2="${cx}" y2="435" stroke="#8294ae" stroke-width="1.6"/><circle cx="${cx}" cy="${cy}" r="${R}" fill="#5eead4" fill-opacity=".045" stroke="#d2deed" stroke-width="2.2"/><line x1="${cx}" y1="${cy}" x2="${px}" y2="${py}" stroke="#fff" stroke-width="2.5"/><path d="M ${cx+42} ${cy} A 42 42 0 ${Math.abs(deg)%360>180?1:0} ${deg>=0?0:1} ${cx+42*Math.cos(rad)} ${cy-42*Math.sin(rad)}" fill="none" stroke="#fbbf24" stroke-width="2.5"/><line x1="${cx}" y1="${cy}" x2="${px}" y2="${cy}" stroke="#fbbf24" stroke-width="4"/><line x1="${px}" y1="${cy}" x2="${px}" y2="${py}" stroke="#5eead4" stroke-width="4"/><line x1="${px}" y1="${py}" x2="${px}" y2="${cy}" stroke="#5eead4" stroke-dasharray="4 4" opacity=".45"/>${tanLine}${cotLine}<circle cx="${px}" cy="${py}" r="6" fill="#fff" stroke="#5eead4" stroke-width="3"/><text x="${px+(c>=0?10:-10)}" y="${py+(s>=0?-13:22)}" text-anchor="${c>=0?'start':'end'}" fill="#fff" font-size="13">P(cos θ, sin θ)</text><text x="${(cx+px)/2}" y="${cy+20}" fill="#fbbf24" font-size="13" text-anchor="middle">cos θ</text><text x="${px+9}" y="${(cy+py)/2}" fill="#5eead4" font-size="13">sin θ</text><text x="${cx+R+8}" y="${cy+17}" fill="#9fb0c9" font-size="12">1</text><text x="${cx-12}" y="${cy-R-10}" fill="#9fb0c9" font-size="12">1</text><text x="${cx+R+20}" y="${cy+5}" fill="#9fb0c9" font-size="12">x</text><text x="${cx+8}" y="35" fill="#9fb0c9" font-size="12">y</text><text x="${cx-14}" y="${cy+17}" fill="#9fb0c9" font-size="11">0</text><text x="22" y="25" fill="#5eead4" font-size="12">UNIT CIRCLE · θ = ${deg}°</text>`;
+      document.querySelectorAll('[data-angle]').forEach(b=>b.classList.toggle('is-active',Number(b.dataset.angle)===deg));
+    }
+    slider.addEventListener('input',drawTrig);document.querySelectorAll('[data-angle]').forEach(b=>b.addEventListener('click',()=>{slider.value=b.dataset.angle;drawTrig()}));drawTrig();
+    function plotFunction(id,fn,color,minY,maxY){const el=byId(id),W=520,H=170,L=35,R=12,T=12,B=25,x0=L,x1=W-R,y0=T,y1=H-B,px=x=>x0+(x+360)/720*(x1-x0),py=y=>y1-(y-minY)/(maxY-minY)*(y1-y0);let grid='';[-360,-180,0,180,360].forEach(x=>{grid+=`<line x1="${px(x)}" y1="${y0}" x2="${px(x)}" y2="${y1}" stroke="#34445b"/><text x="${px(x)}" y="${H-7}" text-anchor="middle" fill="#93a4bd" font-size="10">${x}°</text>`});[minY,0,maxY].forEach(y=>{grid+=`<line x1="${x0}" y1="${py(y)}" x2="${x1}" y2="${py(y)}" stroke="#34445b"/><text x="${x0-6}" y="${py(y)+3}" text-anchor="end" fill="#93a4bd" font-size="9">${fmt(y)}</text>`});let paths=[],d='',pen=false;for(let x=-360;x<=360;x+=2){let v=fn(x*Math.PI/180);if(!Number.isFinite(v)||Math.abs(v)>Math.max(Math.abs(minY),Math.abs(maxY))*1.02){if(pen){paths.push(d);d='';pen=false}continue}let cmd=`${px(x).toFixed(1)},${py(v).toFixed(1)}`;d+=(pen?' L':'M')+cmd;pen=true}if(d)paths.push(d);el.innerHTML=`<rect width="520" height="170" rx="9" fill="#081321"/>${grid}<g fill="none" stroke="${color}" stroke-width="2.5" stroke-linejoin="round">${paths.map(d=>`<path d="${d}"/>`).join('')}</g>`}
+    plotFunction('graphSin',Math.sin,'#5eead4',-1.2,1.2);plotFunction('graphCos',Math.cos,'#fbbf24',-1.2,1.2);plotFunction('graphTan',x=>Math.abs(Math.cos(x))<.035?NaN:Math.tan(x),'#fb7185',-4,4);plotFunction('graphCot',x=>Math.abs(Math.sin(x))<.035?NaN:1/Math.tan(x),'#a78bfa',-4,4);
+  }
+})();
+</script>
+
+</body>
+</html>
